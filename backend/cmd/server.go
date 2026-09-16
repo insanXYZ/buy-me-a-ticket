@@ -6,6 +6,7 @@ import (
 	"buymeaticket-backend/internal/database"
 	"buymeaticket-backend/internal/repository"
 	"buymeaticket-backend/internal/services"
+	thirdparty "buymeaticket-backend/internal/third_party"
 	"fmt"
 	"os"
 
@@ -35,6 +36,7 @@ func main() {
 
 	v := validator.New()
 	e := echo.New()
+	midtrans := thirdparty.NewMidtrans()
 
 	userRepository := repository.NewUserRepository(db)
 	ticketRepository := repository.NewTicketRepository(db)

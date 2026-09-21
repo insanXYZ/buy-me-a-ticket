@@ -43,19 +43,25 @@ func main() {
 	ticketCategoryRepository := repository.NewTicketCategoryRepository(db)
 	ticketVariantRepository := repository.NewTicketVariantRepository(db)
 	ticketDetailRepository := repository.NewTicketDetailRepository(db)
+	orderRepository := repository.NewOrderRepository(db)
+	orderDetailRepository := repository.NewOrderDetailRepository(db)
+	orderBuyerRepository := repository.NewOrderBuyerRepository(db)
 
 	userService := services.NewUserService(v, userRepository)
 	authService := services.NewAuthService(v, userRepository)
 	ticketService := services.NewTicketService(v, ticketRepository, ticketCategoryRepository, ticketVariantRepository, ticketDetailRepository)
+	paymentService := services.NewPaymentService(v, &midtrans, orderRepository, orderDetailRepository, orderBuyerRepository)
 
 	userController := controllers.NewUserController(userService)
 	authController := controllers.NewAuthController(authService)
 	ticketController := controllers.NewTicketController(ticketService)
+	paymentController := controllers.NewPaymentController(paymentService)
 
 	wrapController := controllers.WrapController{
-		AuthController:   authController,
-		TicketController: ticketController,
-		UserController:   userController,
+		AuthController:    authController,
+		TicketController:  ticketController,
+		PaymentController: paymentController,
+		UserController:    userController,
 	}
 
 	app.NewGraphHandler(e, v, db, &wrapController)

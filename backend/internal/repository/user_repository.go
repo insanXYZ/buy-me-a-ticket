@@ -26,6 +26,6 @@ func (u *UserRepository) TakeByEmail(ctx context.Context, email string) (*entity
 	return user, err
 }
 
-func (u *UserRepository) WithTx(ctx context.Context, tx *gorm.DB) *UserRepository {
+func (u *UserRepository) WithTx(tx *gorm.DB) *UserRepository {
 	return NewUserRepository(tx)
 }

@@ -5,6 +5,7 @@ import (
 	"context"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type TicketVariantRepository struct {
@@ -38,3 +39,9 @@ func (t *TicketVariantRepository) PluckIDByTicketID(ctx context.Context, ticketI
 	return dst, err
 }
 
+func (t *TicketVariantRepository) TakeByIDAndTicketIDWithLockUpdate(ctx context.Context, ID int, ticketID int) (*entity.TicketVariant, error) {
+	dst := new(entity.TicketVariant)
+
+	err := t.db.WithContext(ctx).Clauses(clause.Locking{Strength: "UPDATE"}).Take(dst, "ticket_id = ? AND id = ?", ticketID, ID).Error
+	return dst, err
+}

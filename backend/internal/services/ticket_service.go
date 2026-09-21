@@ -135,7 +135,7 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 
 		newTicket := &entity.Ticket{
 			UserID:           claims.Sub,
-			CategoryTicketID: input.CategoryID,
+			TicketCategoryID: input.CategoryID,
 			TicketDetail:     newTicketDetail,
 			TicketVariants:   newTicketVariants,
 		}
@@ -188,7 +188,7 @@ func (t *TicketService) UpdateTicketHandler(ctx context.Context, claims *dto.Cla
 			return err
 		}
 
-		if ticket.CategoryTicketID != input.CategoryID {
+		if ticket.TicketCategoryID != input.CategoryID {
 			_, err := tcr.TakeByID(ctx, input.CategoryID)
 			if err != nil {
 				return err

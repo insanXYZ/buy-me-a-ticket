@@ -9,5 +9,7 @@ type Mutation {
   createTicketCategory(input: CreateTicketCategoryInput!): CreateTicketCategoryResponse @auth(role:[SuperAdmin])
   updateTicketCategory(input: UpdateTicketCategoryInput!, ticket_category_id: Int!): UpdateTicketCategoryResponse @auth(role:[SuperAdmin])
   deleteTicketCategory(ticket_category_id: Int!): DeleteTicketCategoryResponse @auth(role:[SuperAdmin])
+
+  createOrder(input: CreateOrderInput!): CreateOrderResponse @auth(role:[User])
 }
 

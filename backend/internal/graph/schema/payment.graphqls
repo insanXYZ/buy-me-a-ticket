@@ -1,0 +1,13 @@
+input CreateOrderInput {
+  ticket_id: Int!
+  ticket_variant_id: Int!
+  quantity: Int!
+  name: String! @goTag(key:"validate", value:"required,min=3")
+  email: String! @goTag(key:"validate",value:"required,email")
+  phone_number: String! @goTag(key:"validate", value:"required,")
+}
+
+type CreateOrderResponse {
+  status: Boolean!
+  message: String!
+}

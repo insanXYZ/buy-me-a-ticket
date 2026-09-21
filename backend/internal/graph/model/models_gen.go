@@ -9,6 +9,20 @@ import (
 	"strconv"
 )
 
+type CreateOrderInput struct {
+	TicketID        int    `json:"ticket_id"`
+	TicketVariantID int    `json:"ticket_variant_id"`
+	Quantity        int    `json:"quantity"`
+	Name            string `json:"name"`
+	Email           string `json:"email"`
+	PhoneNumber     string `json:"phone_number"`
+}
+
+type CreateOrderResponse struct {
+	Status  bool   `json:"status"`
+	Message string `json:"message"`
+}
+
 type CreateTicketCategoryInput struct {
 	Name string `json:"name" validate:"required,gte=3"`
 }

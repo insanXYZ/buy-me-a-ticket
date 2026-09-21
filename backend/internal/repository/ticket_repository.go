@@ -52,3 +52,9 @@ func (t *TicketRepository) SearchNameWithAllRelation(ctx context.Context, search
 
 	return dst, err
 }
+
+func (t *TicketRepository) TakeByIDWithDetail(ctx context.Context, id int) (*entity.Ticket, error) {
+	dst := new(entity.Ticket)
+	err := t.db.WithContext(ctx).Preload("TicketDetail").Take(dst, "id = ?", id).Error
+	return dst, err
+}

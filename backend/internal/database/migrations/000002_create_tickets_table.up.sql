@@ -11,17 +11,18 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
 CREATE TABLE IF NOT EXISTS tickets (
   id SERIAL,
   user_id INTEGER NOT NULL,
-  category_ticket_id INTEGER NOT NULL,
+  ticket_category_id INTEGER NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   deleted_at TIMESTAMPTZ,
   PRIMARY KEY(id),
   FOREIGN KEY(user_id) REFERENCES users(id),
-  FOREIGN KEY(category_ticket_id) REFERENCES ticket_categories(id)
+  FOREIGN KEY(ticket_category_id) REFERENCES ticket_categories(id)
 );
 
 CREATE TABLE IF NOT EXISTS ticket_details (
   id SERIAL,
+  ticket_id INTEGER NOT NULL, 
   title VARCHAR(255) NOT NULL,
   slug VARCHAR(255) NOT NULL,
   description TEXT NOT NULL,
@@ -33,7 +34,8 @@ CREATE TABLE IF NOT EXISTS ticket_details (
   term_and_condition TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
-  PRIMARY KEY(id)
+  PRIMARY KEY(id),
+  FOREIGN KEY(ticket_id) REFERENCES tickets(id)
 );
 
 CREATE TABLE IF NOT EXISTS ticket_variants (

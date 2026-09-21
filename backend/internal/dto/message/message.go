@@ -7,6 +7,7 @@ const (
 	ErrTicketCategoryCreateNameAlreadyCreated = "Ticket category name already created"
 	ErrTicketCategoryInvalid                  = "Invalid Ticket"
 	ErrUpdateTicketInvalid                    = "Invalid update ticket"
+	ErrOrderTicketLimitQuantity               = "Ticked was exceeds the limit"
 
 	SuccessLogin                = "Login successful"
 	SuccessMe                   = "Retrieve me successful"

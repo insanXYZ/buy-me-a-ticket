@@ -21,15 +21,15 @@ func (TicketCategory) TableName() string {
 type Ticket struct {
 	ID               int            `gorm:"primaryKey;column:id"`
 	UserID           int            `gorm:"column:user_id"`
-	CategoryTicketID int            `gorm:"column:category_ticket_id"`
+	TicketCategoryID int            `gorm:"column:ticket_category_id"`
 	CreatedAt        time.Time      `gorm:"column:created_at"`
 	UpdatedAt        sql.NullTime   `gorm:"column:updated_at"`
 	DeletedAt        gorm.DeletedAt `gorm:"index"`
 
-	TicketDetail   TicketDetail    `gorm:"foreignKey:ticket_id;references:id"`
-	TicketCategory TicketCategory  `gorm:"foreignKey:category_ticket_id;references:id"`
+	TicketDetail   *TicketDetail   `gorm:"foreignKey:ticket_id;references:id"`
+	TicketCategory *TicketCategory `gorm:"foreignKey:ticket_category_id;references:id"`
 	TicketVariants []TicketVariant `gorm:"foreignKey:ticket_id;references:id"`
-	User           User            `gorm:"foreignKey:user_id;references:id"`
+	User           *User           `gorm:"foreignKey:user_id;references:id"`
 }
 
 func (Ticket) TableName() string {
@@ -38,6 +38,7 @@ func (Ticket) TableName() string {
 
 type TicketDetail struct {
 	ID               int          `gorm:"primaryKey;column:id"`
+	TicketID         int          `gorm:"column:ticket_id"`
 	Title            string       `gorm:"column:title"`
 	Slug             string       `gorm:"column:slug"`
 	Description      string       `gorm:"column:description"`

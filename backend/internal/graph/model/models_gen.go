@@ -13,14 +13,15 @@ type CreateOrderInput struct {
 	TicketID        int    `json:"ticket_id"`
 	TicketVariantID int    `json:"ticket_variant_id"`
 	Quantity        int    `json:"quantity"`
-	Name            string `json:"name"`
-	Email           string `json:"email"`
-	PhoneNumber     string `json:"phone_number"`
+	Name            string `json:"name" validate:"required,min=3"`
+	Email           string `json:"email" validate:"required,email"`
+	PhoneNumber     string `json:"phone_number" validate:"required,"`
 }
 
 type CreateOrderResponse struct {
-	Status  bool   `json:"status"`
-	Message string `json:"message"`
+	Status  bool                  `json:"status"`
+	Message string                `json:"message"`
+	Data    *MidtransSnapResponse `json:"data"`
 }
 
 type CreateTicketCategoryInput struct {
@@ -68,6 +69,11 @@ type MeResponse struct {
 	Success bool   `json:"success"`
 	Message string `json:"message"`
 	User    *User  `json:"user,omitempty"`
+}
+
+type MidtransSnapResponse struct {
+	Token       string `json:"token"`
+	RedirectURL string `json:"redirect_url"`
 }
 
 type Mutation struct {

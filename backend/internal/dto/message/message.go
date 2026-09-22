@@ -8,6 +8,7 @@ const (
 	ErrTicketCategoryInvalid                  = "Invalid Ticket"
 	ErrUpdateTicketInvalid                    = "Invalid update ticket"
 	ErrOrderTicketLimitQuantity               = "Ticked was exceeds the limit"
+	ErrInvalidVerifyingSignKeyMidtrans = "Invalid signature key"
 
 	SuccessLogin                = "Login successful"
 	SuccessMe                   = "Retrieve me successful"
@@ -18,4 +19,5 @@ const (
 	SuccessCreateTicket         = "Create ticket successful"
 	SuccessUpdateTicket         = "Update ticket successful"
 	SuccessDeleteTicket         = "Delete ticket successful"
+	SuccessCreateOrder          = "Create order successful"
 )

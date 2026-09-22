@@ -6,9 +6,11 @@ import (
 	"buymeaticket-backend/internal/entity"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/repository"
+	thirdparty "buymeaticket-backend/internal/third_party"
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/midtrans/midtrans-go"
@@ -20,7 +22,7 @@ import (
 
 type PaymentService struct {
 	validator               *validator.Validate
-	midtrans                *snap.Client
+	midtrans                *thirdparty.Midtrans
 	userRepository          *repository.UserRepository
 	orderRepository         *repository.OrderRepository
 	orderDetailRepository   *repository.OrderDetailRepository
@@ -29,7 +31,7 @@ type PaymentService struct {
 	ticketRepository        *repository.TicketRepository
 }
 
-func NewPaymentService(validator *validator.Validate, midtrans *snap.Client, orderRepository *repository.OrderRepository, orderDetailRepository *repository.OrderDetailRepository, orderBuyerRepository *repository.OrderBuyerRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketRepository *repository.TicketRepository, userRepository *repository.UserRepository) *PaymentService {
+func NewPaymentService(validator *validator.Validate, midtrans *thirdparty.Midtrans, orderRepository *repository.OrderRepository, orderDetailRepository *repository.OrderDetailRepository, orderBuyerRepository *repository.OrderBuyerRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketRepository *repository.TicketRepository, userRepository *repository.UserRepository) *PaymentService {
 	return &PaymentService{
 		validator:               validator,
 		midtrans:                midtrans,
@@ -143,4 +145,42 @@ func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.Cla
 	})
 
 	return snapReps, err
+}
+
+func (p *PaymentService) CallbackOrderHandler(ctx context.Context, input *dto.CallbackSnapRequest) error {
+	err := p.validator.Struct(input)
+	if err != nil {
+		return err
+	}
+
+	if !p.midtrans.IsVerifyingSignKey(input.OrderID, input.StatusCode, input.GrossAmount, input.SignatureKey) {
+		return errors.New(message.ErrInvalidVerifyingSignKeyMidtrans)
+	}
+
+	err = p.orderRepository.Tx(ctx, func(tx *gorm.DB) error {
+		o := p.orderRepository.WithTx(tx)
+
+		splitOrderId := strings.Split(input.OrderID, "-")
+		orderId := splitOrderId[1]
+
+		order, err := o.TakeByID(ctx, orderId)
+		if err != nil {
+			return err
+		}
+
+		var status entity.OrderStatus
+
+		if input.TransactionStatus == "capture" || input.TransactionStatus == "settlement" {
+			status = entity.SUCCESS
+		} else {
+			status = entity.FAILED
+		}
+
+		order.Status = status
+
+		return p.orderRepository.Save(ctx, order)
+	})
+
+	return err
+
 }

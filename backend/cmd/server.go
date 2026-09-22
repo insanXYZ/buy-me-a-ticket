@@ -50,7 +50,7 @@ func main() {
 	userService := services.NewUserService(v, userRepository)
 	authService := services.NewAuthService(v, userRepository)
 	ticketService := services.NewTicketService(v, ticketRepository, ticketCategoryRepository, ticketVariantRepository, ticketDetailRepository)
-	paymentService := services.NewPaymentService(v, &midtrans, orderRepository, orderDetailRepository, orderBuyerRepository)
+	paymentService := services.NewPaymentService(v, midtrans, orderRepository, orderDetailRepository, orderBuyerRepository, ticketVariantRepository, ticketRepository, userRepository)
 
 	userController := controllers.NewUserController(userService)
 	authController := controllers.NewAuthController(authService)
@@ -65,7 +65,7 @@ func main() {
 	}
 
 	app.NewGraphHandler(e, v, db, &wrapController)
-	app.NewRestHandler(e)
+	app.NewRestHandler(e, &wrapController)
 
 	fmt.Printf("running server on port %v", port)
 	if err := e.Start(port); err != nil {

@@ -7,7 +7,13 @@ input CreateOrderInput {
   phone_number: String! @goTag(key:"validate", value:"required,")
 }
 
+type MidtransSnapResponse {
+  token: String!
+  redirect_url: String!
+}
+
 type CreateOrderResponse {
   status: Boolean!
   message: String!
+  data: MidtransSnapResponse!
 }

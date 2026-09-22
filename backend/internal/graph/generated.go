@@ -39,6 +39,7 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	CreateOrderResponse struct {
+		Data    func(childComplexity int) int
 		Message func(childComplexity int) int
 		Status  func(childComplexity int) int
 	}
@@ -73,6 +74,11 @@ type ComplexityRoot struct {
 		Message func(childComplexity int) int
 		Success func(childComplexity int) int
 		User    func(childComplexity int) int
+	}
+
+	MidtransSnapResponse struct {
+		RedirectURL func(childComplexity int) int
+		Token       func(childComplexity int) int
 	}
 
 	Mutation struct {
@@ -191,6 +197,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
+	case "CreateOrderResponse.data":
+		if e.ComplexityRoot.CreateOrderResponse.Data == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CreateOrderResponse.Data(childComplexity), true
 	case "CreateOrderResponse.message":
 		if e.ComplexityRoot.CreateOrderResponse.Message == nil {
 			break
@@ -293,6 +305,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MeResponse.User(childComplexity), true
+
+	case "MidtransSnapResponse.redirect_url":
+		if e.ComplexityRoot.MidtransSnapResponse.RedirectURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MidtransSnapResponse.RedirectURL(childComplexity), true
+	case "MidtransSnapResponse.token":
+		if e.ComplexityRoot.MidtransSnapResponse.Token == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MidtransSnapResponse.Token(childComplexity), true
 
 	case "Mutation.createOrder":
 		if e.ComplexityRoot.Mutation.CreateOrder == nil {
@@ -754,6 +779,8 @@ func (ec *executionContext) childFields_CreateOrderResponse(ctx context.Context,
 		return ec.fieldContext_CreateOrderResponse_status(ctx, field)
 	case "message":
 		return ec.fieldContext_CreateOrderResponse_message(ctx, field)
+	case "data":
+		return ec.fieldContext_CreateOrderResponse_data(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type CreateOrderResponse", field.Name)
 }
@@ -820,6 +847,16 @@ func (ec *executionContext) childFields_MeResponse(ctx context.Context, field gr
 		return ec.fieldContext_MeResponse_user(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type MeResponse", field.Name)
+}
+
+func (ec *executionContext) childFields_MidtransSnapResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "token":
+		return ec.fieldContext_MidtransSnapResponse_token(ctx, field)
+	case "redirect_url":
+		return ec.fieldContext_MidtransSnapResponse_redirect_url(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MidtransSnapResponse", field.Name)
 }
 
 func (ec *executionContext) childFields_RegisterResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1354,6 +1391,38 @@ func (ec *executionContext) fieldContext_CreateOrderResponse_message(_ context.C
 	return graphql.NewScalarFieldContext("CreateOrderResponse", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
+func (ec *executionContext) _CreateOrderResponse_data(ctx context.Context, field graphql.CollectedField, obj *model.CreateOrderResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CreateOrderResponse_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MidtransSnapResponse) graphql.Marshaler {
+			return ec.marshalNMidtransSnapResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐMidtransSnapResponse(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CreateOrderResponse_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CreateOrderResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MidtransSnapResponse(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _CreateTicketCategoryResponse_status(ctx context.Context, field graphql.CollectedField, obj *model.CreateTicketCategoryResponse) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -1683,6 +1752,52 @@ func (ec *executionContext) fieldContext_MeResponse_user(_ context.Context, fiel
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _MidtransSnapResponse_token(ctx context.Context, field graphql.CollectedField, obj *model.MidtransSnapResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MidtransSnapResponse_token(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Token, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MidtransSnapResponse_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MidtransSnapResponse", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _MidtransSnapResponse_redirect_url(ctx context.Context, field graphql.CollectedField, obj *model.MidtransSnapResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MidtransSnapResponse_redirect_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RedirectURL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MidtransSnapResponse_redirect_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MidtransSnapResponse", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) _Mutation_login(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -4817,6 +4932,11 @@ func (ec *executionContext) _CreateOrderResponse(ctx context.Context, sel ast.Se
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "data":
+			out.Values[i] = ec._CreateOrderResponse_data(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -5083,6 +5203,49 @@ func (ec *executionContext) _MeResponse(ctx context.Context, sel ast.SelectionSe
 		case "user":
 			out.Values[i] = ec._MeResponse_user(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+
+	ec.ProcessDeferredGroup(graphql.DeferredGroup{
+		Defers:   deferLabelToView,
+		Path:     graphql.GetPath(ctx),
+		FieldSet: deferredFieldSet,
+		Context:  ctx,
+	})
+
+	return out
+}
+
+var midtransSnapResponseImplementors = []string{"MidtransSnapResponse"}
+
+func (ec *executionContext) _MidtransSnapResponse(ctx context.Context, sel ast.SelectionSet, obj *model.MidtransSnapResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, midtransSnapResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferredFieldSet := graphql.NewFieldSet(nil)
+	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MidtransSnapResponse")
+		case "token":
+			out.Values[i] = ec._MidtransSnapResponse_token(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "redirect_url":
+			out.Values[i] = ec._MidtransSnapResponse_redirect_url(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		default:
@@ -6259,6 +6422,16 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 func (ec *executionContext) unmarshalNLoginInput2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐLoginInput(ctx context.Context, v any) (model.LoginInput, error) {
 	res, err := ec.unmarshalInputLoginInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNMidtransSnapResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐMidtransSnapResponse(ctx context.Context, sel ast.SelectionSet, v *model.MidtransSnapResponse) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MidtransSnapResponse(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNRegisterInput2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐRegisterInput(ctx context.Context, v any) (model.RegisterInput, error) {

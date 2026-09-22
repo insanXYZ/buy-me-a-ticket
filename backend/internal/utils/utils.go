@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"crypto/sha512"
+	"encoding/hex"
 	"fmt"
 	"strconv"
 	"strings"
@@ -18,4 +20,12 @@ func CreateTicketSlug(title string) string {
 	}
 
 	return fmt.Sprintf("%v-%v", dashed, strconv.Itoa(int(time.Now().Unix())))
+}
+
+func HashSHA512(v string) string {
+	hash := sha512.New()
+	hash.Write([]byte(v))
+	hashedData := hash.Sum(nil)
+	hexHash := hex.EncodeToString(hashedData)
+	return hexHash
 }

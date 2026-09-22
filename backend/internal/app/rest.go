@@ -1,7 +1,13 @@
 package app
 
-import "github.com/labstack/echo/v5"
+import (
+	"buymeaticket-backend/internal/controllers"
 
-func NewRestHandler(e *echo.Echo) {
+	"github.com/labstack/echo/v5"
+)
+
+func NewRestHandler(e *echo.Echo, controller *controllers.WrapController) {
+
+	e.POST("/payment/callback", controller.PaymentController.CallbackOrder)
 
 }

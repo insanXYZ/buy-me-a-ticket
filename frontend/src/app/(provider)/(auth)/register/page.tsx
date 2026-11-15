@@ -17,9 +17,6 @@ export default function RegisterPage() {
         <div className="mt-6">
           <RegisterForm />
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Mode demo: akun tidak benar-benar disimpan di server.
-        </p>
       </div>
     </div>
   );

@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   FOREIGN KEY(user_id) REFERENCES users(id),
-  FOREIGN KEY(ticket_id) REFERENCES tickets(id)
+  FOREIGN KEY(ticket_id) REFERENCES tickets(id),
+  PRIMARY KEY(id)
 );
 
 CREATE TABLE IF NOT EXISTS order_details (
@@ -20,8 +21,9 @@ CREATE TABLE IF NOT EXISTS order_details (
   total INTEGER NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
-  FOREIGN KEY(ticket_variant_id) REFERENCES ticket_variants(id)
-  FOREIGN KEY(order_id) REFERENCES orders(id)
+  FOREIGN KEY(ticket_variant_id) REFERENCES ticket_variants(id),
+  FOREIGN KEY(order_id) REFERENCES orders(id),
+  PRIMARY KEY(id)
 );
 
 CREATE TABLE IF NOT EXISTS order_buyers (
@@ -34,7 +36,8 @@ CREATE TABLE IF NOT EXISTS order_buyers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   FOREIGN KEY(user_id) REFERENCES users(id),
-  FOREIGN KEY(order_id) REFERENCES orders(id)
+  FOREIGN KEY(order_id) REFERENCES orders(id),
+  PRIMARY KEY(id)
 );
 
 CREATE TRIGGER set_updated_at_orders

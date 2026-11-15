@@ -40,6 +40,7 @@ func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*mo
 	cookie.Name = dto.HEADER_JWT_KEY
 	cookie.HttpOnly = true
 	cookie.Path = "/"
+	cookie.Secure = true
 
 	http.SetCookie(writer, cookie)
 
@@ -52,6 +53,7 @@ func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*mo
 
 func (a *AuthController) Register(ctx context.Context, input model.RegisterInput) (*model.RegisterResponse, error) {
 	err := a.authService.RegisterHandler(ctx, &input)
+
 	if err != nil {
 		return &model.RegisterResponse{
 			Success: false,

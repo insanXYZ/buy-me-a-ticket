@@ -38,7 +38,7 @@ func (a *AuthService) LoginHandler(ctx context.Context, input *model.LoginInput)
 
 	err = a.userRepository.Tx(ctx, func(tx *gorm.DB) error {
 
-		txUserRepo := a.userRepository.WithTx(ctx, tx)
+		txUserRepo := a.userRepository.WithTx(tx)
 
 		user, err := txUserRepo.TakeByEmail(ctx, input.Email)
 		if err != nil && errors.Is(err, gorm.ErrRecordNotFound) {

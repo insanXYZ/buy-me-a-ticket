@@ -144,7 +144,7 @@ func (t *TicketController) Tickets(ctx context.Context) ([]*model.Ticket, error)
 		modelTicket := &model.Ticket{
 			ID: ticket.ID,
 			CategoryTicket: &model.TicketCategory{
-				ID:   ticket.CategoryTicketID,
+				ID:   ticket.TicketCategoryID,
 				Name: ticket.TicketCategory.Name,
 			},
 			Organizer: &model.User{
@@ -192,7 +192,7 @@ func (t *TicketController) Ticket(ctx context.Context, slug string) (*model.Tick
 	modelTicket := &model.Ticket{
 		ID: ticket.ID,
 		CategoryTicket: &model.TicketCategory{
-			ID:   ticket.CategoryTicketID,
+			ID:   ticket.TicketCategoryID,
 			Name: ticket.TicketCategory.Name,
 		},
 		Organizer: &model.User{
@@ -240,7 +240,7 @@ func (t *TicketController) TicketSearch(ctx context.Context, search string) ([]*
 		modelTicket := &model.Ticket{
 			ID: ticket.ID,
 			CategoryTicket: &model.TicketCategory{
-				ID:   ticket.CategoryTicketID,
+				ID:   ticket.TicketCategoryID,
 				Name: ticket.TicketCategory.Name,
 			},
 			Organizer: &model.User{

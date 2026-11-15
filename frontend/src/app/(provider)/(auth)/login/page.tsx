@@ -17,9 +17,6 @@ export default function LoginPage() {
         <div className="mt-6">
           <LoginForm />
         </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Mode demo: akun tidak benar-benar diverifikasi.
-        </p>
       </div>
     </div>
   );

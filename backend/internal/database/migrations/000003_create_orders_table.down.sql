@@ -1,1 +1,9 @@
+BEGIN ;
+
+DROP TABLE IF EXISTS order_buyers;
+
+DROP TABLE IF EXISTS order_details;
+
 DROP TABLE IF EXISTS orders;
+
+COMMIT;

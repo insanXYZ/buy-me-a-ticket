@@ -45,7 +45,7 @@ func (jwtUtil) Parsing(token string) (*dto.ClaimsJWT, error) {
 	claims := parsed.Claims.(jwt.MapClaims)
 
 	return &dto.ClaimsJWT{
-		Sub:  claims["sub"].(int),
+		Sub:  int(claims["sub"].(float64)),
 		Role: claims["role"].(string),
 	}, nil
 }

@@ -121,7 +121,7 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 			}
 		}
 
-		newTicketDetail := entity.TicketDetail{
+		newTicketDetail := &entity.TicketDetail{
 			Title:            ticketDetail.Title,
 			Description:      ticketDetail.Description,
 			TermAndCondition: ticketDetail.TermAndCondition,

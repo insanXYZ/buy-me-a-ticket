@@ -13,6 +13,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 const defaultPort = ":8000"
@@ -36,6 +37,11 @@ func main() {
 
 	v := validator.New()
 	e := echo.New()
+	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
+		AllowOrigins:         []string{"http://localhost:3000"},
+		AllowCredentials: true,
+	}))
+
 	midtrans := thirdparty.NewMidtrans()
 
 	userRepository := repository.NewUserRepository(db)

@@ -6,7 +6,7 @@ export enum REGISTER_ROLE {
 }
 
 export const RegisterRequestSchema = z.object({
-  name: z.string(),
+  name: z.string().min(3),
   role: z.enum(REGISTER_ROLE),
   email: z.email(),
   password: z.string().min(8)
@@ -22,10 +22,3 @@ export const LoginRequestSchema = z.object({
 
 export type LoginRequestInfer = z.infer<typeof LoginRequestSchema>
 
-export interface LoginResponse {
-  login: {
-    success: boolean
-    message: string
-    token: string
-  }
-}

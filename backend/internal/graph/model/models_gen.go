@@ -82,6 +82,11 @@ type Mutation struct {
 type Query struct {
 }
 
+type RefreshTokenResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}
+
 type RegisterInput struct {
 	Name     string       `json:"name" validate:"required,min=3"`
 	Role     RegisterRole `json:"role" validate:"required"`

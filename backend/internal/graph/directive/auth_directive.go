@@ -1,11 +1,12 @@
 package directive
 
 import (
-	"buymeaticket-backend/internal/graph/model"
-	"buymeaticket-backend/internal/utils"
 	"context"
 	"errors"
 	"slices"
+
+	"buymeaticket-backend/internal/graph/model"
+	"buymeaticket-backend/internal/utils"
 
 	"github.com/99designs/gqlgen/graphql"
 )

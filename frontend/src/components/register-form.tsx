@@ -5,12 +5,15 @@ import { Controller, useForm } from "react-hook-form";
 import { REGISTER_ROLE, RegisterRequestInfer, RegisterRequestSchema } from "@/dto/auth-request";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@apollo/client/react";
-import { REGISTER_REQUEST_GRAPH } from "@/dto/auth-request-graph";
+import { REGISTER_REQUEST_GRAPH, RegisterResponse } from "@/dto/auth-request-graph";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "./ui/field";
 import { Input } from "./ui/input";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import ButtonAuth from "./auth/button-auth";
 import InputPassword from "./auth/input-password";
+import { useEffect } from "react";
+import { ToastError, ToastSuccess } from "./toast";
+import { redirect } from "next/navigation";
 
 
 export function RegisterForm() {
@@ -35,6 +38,23 @@ export function RegisterForm() {
       }
     })
   }
+
+
+  useEffect(() => {
+    if (data != undefined && loading == false) {
+      const registerResponse = data as RegisterResponse
+      const isSuccess = registerResponse.register.success
+      const message = registerResponse.register.message
+
+      if (isSuccess) {
+        ToastSuccess(message)
+        redirect("/login")
+      } else {
+        ToastError(message)
+      }
+
+    }
+  }, [data, loading, error])
 
 
   const fieldClass =

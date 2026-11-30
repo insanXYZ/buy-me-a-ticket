@@ -1,14 +1,16 @@
 package utils
 
 import (
-	"buymeaticket-backend/internal/dto"
 	"context"
 	"errors"
 	"net/http"
+
+	"buymeaticket-backend/configs"
+	"buymeaticket-backend/internal/dto"
 )
 
 func GetUserCtx(ctx context.Context) (*dto.ClaimsJWT, error) {
-	v, ok := ctx.Value("user").(*dto.ClaimsJWT)
+	v, ok := ctx.Value(configs.CtxUserKey).(*dto.ClaimsJWT)
 	if !ok {
 		return nil, errors.New("Unauthorized")
 	}
@@ -17,7 +19,7 @@ func GetUserCtx(ctx context.Context) (*dto.ClaimsJWT, error) {
 }
 
 func GetWriterRespCtx(ctx context.Context) (http.ResponseWriter, error) {
-	v, ok := ctx.Value("writer").(http.ResponseWriter)
+	v, ok := ctx.Value(configs.CtxWriterKey).(http.ResponseWriter)
 	if !ok {
 		return nil, errors.New("Server was error")
 	}

@@ -1,13 +1,14 @@
 package controllers
 
 import (
+	"context"
+	"net/http"
+
 	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/services"
 	"buymeaticket-backend/internal/utils"
-	"context"
-	"net/http"
 )
 
 type AuthController struct {
@@ -21,13 +22,7 @@ func NewAuthController(authService *services.AuthService) *AuthController {
 }
 
 func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*model.LoginResponse, error) {
-	writer, err := utils.GetWriterRespCtx(ctx)
-	if err != nil {
-		return nil, err
-	}
-
 	token, err := a.authService.LoginHandler(ctx, &input)
-
 	if err != nil {
 		return &model.LoginResponse{
 			Success: false,
@@ -37,10 +32,15 @@ func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*mo
 
 	cookie := new(http.Cookie)
 	cookie.Value = token
-	cookie.Name = dto.HEADER_JWT_KEY
+	cookie.Name = dto.HeaderJWTKey
 	cookie.HttpOnly = true
 	cookie.Path = "/"
 	cookie.Secure = true
+
+	writer, err := utils.GetWriterRespCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
 
 	http.SetCookie(writer, cookie)
 
@@ -53,7 +53,6 @@ func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*mo
 
 func (a *AuthController) Register(ctx context.Context, input model.RegisterInput) (*model.RegisterResponse, error) {
 	err := a.authService.RegisterHandler(ctx, &input)
-
 	if err != nil {
 		return &model.RegisterResponse{
 			Success: false,
@@ -65,4 +64,8 @@ func (a *AuthController) Register(ctx context.Context, input model.RegisterInput
 		Success: true,
 		Message: "Success register",
 	}, nil
+}
+
+func (a *AuthController) Refresh(ctx context.Context) (*model.RefreshTokenResponse, error) {
+	return nil, nil
 }

@@ -24,3 +24,8 @@ type RegisterResponse {
   success: Boolean!
   message: String!
 }
+
+type RefreshTokenResponse {
+  success: Boolean!
+  message: String!
+}

@@ -18,3 +18,19 @@ export const REGISTER_REQUEST_GRAPH = gql`
     }
   }
 `
+
+
+export interface LoginResponse {
+  login: {
+    success: boolean
+    message: string
+    token: string
+  }
+}
+
+export interface RegisterResponse {
+  register: {
+    success: boolean
+    message: string
+  }
+}

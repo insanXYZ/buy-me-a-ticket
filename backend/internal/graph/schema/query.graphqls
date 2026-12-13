@@ -1,7 +1,13 @@
 type Query {
   me: MeResponse @auth(role:[All])
 
+  # public
   tickets: [Ticket!]!
   ticket(slug: String!): Ticket
   ticketSearch(search: String!): [Ticket!]!
+
+  # eo
+  ticketsEO: [Ticket!]! @auth(role:[EventOrganizer])
+  ordersEO: [Order!]! @auth(role:[EventOrganizer])
+
 }

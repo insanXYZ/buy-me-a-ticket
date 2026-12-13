@@ -1,14 +1,15 @@
 package main
 
 import (
+	"fmt"
+	"os"
+
 	"buymeaticket-backend/internal/app"
 	"buymeaticket-backend/internal/controllers"
 	"buymeaticket-backend/internal/database"
 	"buymeaticket-backend/internal/repository"
 	"buymeaticket-backend/internal/services"
 	thirdparty "buymeaticket-backend/internal/third_party"
-	"fmt"
-	"os"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/joho/godotenv"
@@ -19,7 +20,6 @@ import (
 const defaultPort = ":8000"
 
 func main() {
-
 	err := godotenv.Load()
 	if err != nil {
 		panic("cant load .env file")
@@ -51,23 +51,22 @@ func main() {
 	ticketDetailRepository := repository.NewTicketDetailRepository(db)
 	orderRepository := repository.NewOrderRepository(db)
 	orderDetailRepository := repository.NewOrderDetailRepository(db)
-	orderBuyerRepository := repository.NewOrderBuyerRepository(db)
 
 	userService := services.NewUserService(v, userRepository)
 	authService := services.NewAuthService(v, userRepository)
 	ticketService := services.NewTicketService(v, ticketRepository, ticketCategoryRepository, ticketVariantRepository, ticketDetailRepository)
-	paymentService := services.NewPaymentService(v, midtrans, orderRepository, orderDetailRepository, orderBuyerRepository, ticketVariantRepository, ticketRepository, userRepository)
+	orderService := services.NewOrderService(v, midtrans, orderRepository, orderDetailRepository, ticketVariantRepository, ticketRepository, userRepository)
 
 	userController := controllers.NewUserController(userService)
 	authController := controllers.NewAuthController(authService)
 	ticketController := controllers.NewTicketController(ticketService)
-	paymentController := controllers.NewPaymentController(paymentService)
+	orderController := controllers.NewOrderController(orderService)
 
 	wrapController := controllers.WrapController{
-		AuthController:    authController,
-		TicketController:  ticketController,
-		PaymentController: paymentController,
-		UserController:    userController,
+		AuthController:   authController,
+		TicketController: ticketController,
+		OrderController:  orderController,
+		UserController:   userController,
 	}
 
 	app.NewGraphHandler(e, v, db, &wrapController)

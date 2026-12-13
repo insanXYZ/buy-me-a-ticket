@@ -21,30 +21,13 @@ type Order struct {
 	CreatedAt time.Time    `gorm:"column:created_at"`
 	UpdatedAt sql.NullTime `gorm:"column:updated_at"`
 
-	User   *User   `gorm:"foreignKey:user_id;references:id"`
-	Ticket *Ticket `gorm:"foreignKey:ticket_id;references:id"`
+	User        *User        `gorm:"foreignKey:user_id;references:id"`
+	Ticket      *Ticket      `gorm:"foreignKey:ticket_id;references:id"`
+	OrderDetail *OrderDetail `gorm:"foreignKey:order_id;references:id"`
 }
 
 func (Order) TableName() string {
 	return "orders"
-}
-
-type OrderBuyer struct {
-	ID          int          `gorm:"primaryKey"`
-	Name        string       `gorm:"column:name"`
-	Email       string       `gorm:"column:email"`
-	PhoneNumber string       `gorm:"column:phone_number"`
-	UserID      int          `gorm:"column:user_id"`
-	OrderID     int          `gorm:"column:order_id"`
-	CreatedAt   time.Time    `gorm:"column:created_at"`
-	UpdatedAt   sql.NullTime `gorm:"column:updated_at"`
-
-	User  *User  `gorm:"foreignKey:user_id;references:id"`
-	Order *Order `gorm:"foreignKey:order_id;references:id"`
-}
-
-func (OrderBuyer) TableName() string {
-	return "order_buyers"
 }
 
 type OrderDetail struct {

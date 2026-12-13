@@ -3,6 +3,7 @@ package controllers
 import (
 	"context"
 
+	"buymeaticket-backend/internal/dto/converter"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/services"
@@ -133,6 +134,26 @@ func (t *TicketController) DeleteTicket(ctx context.Context, ticketID int) (*mod
 	}, nil
 }
 
+func (t *TicketController) TicketsEo(ctx context.Context) ([]*model.Ticket, error) {
+	claims, err := utils.GetUserCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	tickets, err := t.ticketService.TicketsEoHandler(ctx, claims)
+	if err != nil {
+		return nil, err
+	}
+
+	resTickets := make([]*model.Ticket, len(tickets))
+
+	for i, ticket := range tickets {
+		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
+	}
+
+	return resTickets, nil
+}
+
 func (t *TicketController) Tickets(ctx context.Context) ([]*model.Ticket, error) {
 	tickets, err := t.ticketService.RetrieveTicketsHandler(ctx)
 	if err != nil {
@@ -142,43 +163,7 @@ func (t *TicketController) Tickets(ctx context.Context) ([]*model.Ticket, error)
 	resTickets := make([]*model.Ticket, len(tickets))
 
 	for i, ticket := range tickets {
-		modelTicket := &model.Ticket{
-			ID: ticket.ID,
-			CategoryTicket: &model.TicketCategory{
-				ID:   ticket.TicketCategoryID,
-				Name: ticket.TicketCategory.Name,
-			},
-			Organizer: &model.User{
-				ID:    ticket.User.ID,
-				Name:  ticket.User.Name,
-				Email: ticket.User.Email,
-				Role:  ticket.User.Role,
-			},
-			TicketDetail: &model.TicketDetail{
-				ID:               ticket.TicketDetail.ID,
-				Title:            ticket.TicketDetail.Title,
-				Slug:             ticket.TicketDetail.Slug,
-				Description:      ticket.TicketDetail.Description,
-				Location:         ticket.TicketDetail.Location,
-				EventDate:        ticket.TicketDetail.EventDate,
-				EventStartTime:   ticket.TicketDetail.EventStartTime,
-				EventEndTime:     ticket.TicketDetail.EventEndTime,
-				TermAndCondition: ticket.TicketDetail.TermAndCondition,
-			},
-		}
-
-		for _, variant := range ticket.TicketVariants {
-			modelTicket.TicketVariants = append(modelTicket.TicketVariants, &model.TicketVariant{
-				ID:     variant.ID,
-				Name:   variant.Name,
-				Price:  variant.Price,
-				Perks:  variant.Perks,
-				Quota:  variant.Quota,
-				Active: variant.Active,
-			})
-		}
-
-		resTickets[i] = modelTicket
+		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
 	}
 
 	return resTickets, nil
@@ -190,41 +175,7 @@ func (t *TicketController) Ticket(ctx context.Context, slug string) (*model.Tick
 		return nil, err
 	}
 
-	modelTicket := &model.Ticket{
-		ID: ticket.ID,
-		CategoryTicket: &model.TicketCategory{
-			ID:   ticket.TicketCategoryID,
-			Name: ticket.TicketCategory.Name,
-		},
-		Organizer: &model.User{
-			ID:    ticket.User.ID,
-			Name:  ticket.User.Name,
-			Email: ticket.User.Email,
-			Role:  ticket.User.Role,
-		},
-		TicketDetail: &model.TicketDetail{
-			ID:               ticket.TicketDetail.ID,
-			Title:            ticket.TicketDetail.Title,
-			Slug:             ticket.TicketDetail.Slug,
-			Description:      ticket.TicketDetail.Description,
-			Location:         ticket.TicketDetail.Location,
-			EventDate:        ticket.TicketDetail.EventDate,
-			EventStartTime:   ticket.TicketDetail.EventStartTime,
-			EventEndTime:     ticket.TicketDetail.EventEndTime,
-			TermAndCondition: ticket.TicketDetail.TermAndCondition,
-		},
-	}
-
-	for _, variant := range ticket.TicketVariants {
-		modelTicket.TicketVariants = append(modelTicket.TicketVariants, &model.TicketVariant{
-			ID:     variant.ID,
-			Name:   variant.Name,
-			Price:  variant.Price,
-			Perks:  variant.Perks,
-			Quota:  variant.Quota,
-			Active: variant.Active,
-		})
-	}
+	modelTicket := converter.TicketEntityToModelGraph(&ticket)
 
 	return modelTicket, nil
 }
@@ -238,43 +189,7 @@ func (t *TicketController) TicketSearch(ctx context.Context, search string) ([]*
 	resTickets := make([]*model.Ticket, len(tickets))
 
 	for i, ticket := range tickets {
-		modelTicket := &model.Ticket{
-			ID: ticket.ID,
-			CategoryTicket: &model.TicketCategory{
-				ID:   ticket.TicketCategoryID,
-				Name: ticket.TicketCategory.Name,
-			},
-			Organizer: &model.User{
-				ID:    ticket.User.ID,
-				Name:  ticket.User.Name,
-				Email: ticket.User.Email,
-				Role:  ticket.User.Role,
-			},
-			TicketDetail: &model.TicketDetail{
-				ID:               ticket.TicketDetail.ID,
-				Title:            ticket.TicketDetail.Title,
-				Slug:             ticket.TicketDetail.Slug,
-				Description:      ticket.TicketDetail.Description,
-				Location:         ticket.TicketDetail.Location,
-				EventDate:        ticket.TicketDetail.EventDate,
-				EventStartTime:   ticket.TicketDetail.EventStartTime,
-				EventEndTime:     ticket.TicketDetail.EventEndTime,
-				TermAndCondition: ticket.TicketDetail.TermAndCondition,
-			},
-		}
-
-		for _, variant := range ticket.TicketVariants {
-			modelTicket.TicketVariants = append(modelTicket.TicketVariants, &model.TicketVariant{
-				ID:     variant.ID,
-				Name:   variant.Name,
-				Price:  variant.Price,
-				Perks:  variant.Perks,
-				Quota:  variant.Quota,
-				Active: variant.Active,
-			})
-		}
-
-		resTickets[i] = modelTicket
+		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
 	}
 
 	return resTickets, nil

@@ -1,9 +1,10 @@
 package repository
 
 import (
-	"buymeaticket-backend/internal/entity"
 	"context"
 	"fmt"
+
+	"buymeaticket-backend/internal/entity"
 
 	"gorm.io/gorm"
 )
@@ -35,6 +36,13 @@ func (t *TicketRepository) TakeByIDWithUserID(ctx context.Context, ticketID, use
 func (t *TicketRepository) FindWithAllRelation(ctx context.Context) ([]entity.Ticket, error) {
 	var dst []entity.Ticket
 	err := t.db.WithContext(ctx).Preload("User").Preload("TicketDetail").Preload("TicketCategory").Preload("TicketVariants").Find(&dst).Error
+
+	return dst, err
+}
+
+func (t *TicketRepository) FindByUserID(ctx context.Context, userID int) ([]entity.Ticket, error) {
+	var dst []entity.Ticket
+	err := t.db.WithContext(ctx).Preload("User").Preload("TicketDetail").Preload("TicketCategory").Preload("TicketVariants").Where("tickets.user_id = ?", userID).Find(&dst).Error
 
 	return dst, err
 }

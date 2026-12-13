@@ -6,7 +6,7 @@ type Resolver struct {
 	*controllers.AuthController
 	*controllers.UserController
 	*controllers.TicketController
-	*controllers.PaymentController
+	*controllers.OrderController
 }
 
 func (r *Resolver) Mutation() MutationResolver { return r }

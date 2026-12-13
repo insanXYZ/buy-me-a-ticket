@@ -2,9 +2,6 @@ input CreateOrderInput {
   ticket_id: Int!
   ticket_variant_id: Int!
   quantity: Int!
-  name: String! @goTag(key:"validate", value:"required,min=3")
-  email: String! @goTag(key:"validate",value:"required,email")
-  phone_number: String! @goTag(key:"validate", value:"required,")
 }
 
 type MidtransSnapResponse {
@@ -17,3 +14,20 @@ type CreateOrderResponse {
   message: String!
   data: MidtransSnapResponse!
 }
+
+type OrderDetail {
+  id: Int!
+  quantity: Int!
+  price: Int!
+  total: Int!
+  ticket_variant: TicketVariant!
+}
+
+type Order {
+  id: Int!
+  status: String!
+  created_at: Time!
+  order_detail: OrderDetail!
+}
+
+scalar Time

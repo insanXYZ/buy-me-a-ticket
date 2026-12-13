@@ -1,15 +1,16 @@
 package services
 
 import (
+	"context"
+	"errors"
+	"slices"
+
 	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/entity"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/repository"
 	"buymeaticket-backend/internal/utils"
-	"context"
-	"errors"
-	"slices"
 
 	"github.com/go-playground/validator/v10"
 	"gorm.io/gorm"
@@ -31,6 +32,15 @@ func NewTicketService(validator *validator.Validate, ticketRepository *repositor
 		ticketVariantRepository:  ticketVariantRepository,
 		ticketDetailRepository:   ticketDetailRepository,
 	}
+}
+
+func (t *TicketService) TicketsEoHandler(ctx context.Context, claims *dto.ClaimsJWT) ([]entity.Ticket, error) {
+	tickets, err := t.ticketRepository.FindByUserID(ctx, claims.Sub)
+	if err != nil {
+		return nil, err
+	}
+
+	return tickets, nil
 }
 
 func (t *TicketService) CreateTicketCategoryHandler(ctx context.Context, input *model.CreateTicketCategoryInput) error {
@@ -152,7 +162,6 @@ func (t *TicketService) UpdateTicketHandler(ctx context.Context, claims *dto.Cla
 	}
 
 	err = t.ticketRepository.Tx(ctx, func(tx *gorm.DB) error {
-
 		tr := t.ticketRepository.WithTx(tx)
 		tcr := t.ticketCategoryRepository.WithTx(tx)
 		tvr := t.ticketVariantRepository.WithTx(tx)
@@ -251,9 +260,7 @@ func (t *TicketService) UpdateTicketHandler(ctx context.Context, claims *dto.Cla
 }
 
 func (t *TicketService) DeleteTicketHandler(ctx context.Context, claims *dto.ClaimsJWT, ticketID int) error {
-
 	return t.ticketRepository.Tx(ctx, func(tx *gorm.DB) error {
-
 		tr := t.ticketRepository.WithTx(tx)
 		ticket, err := tr.TakeByIDWithUserID(ctx, ticketID, claims.Sub)
 		if err != nil {
@@ -262,7 +269,6 @@ func (t *TicketService) DeleteTicketHandler(ctx context.Context, claims *dto.Cla
 
 		return tr.DeleteByID(ctx, ticket.ID)
 	})
-
 }
 
 func (t *TicketService) RetrieveTicketsHandler(ctx context.Context) ([]entity.Ticket, error) {

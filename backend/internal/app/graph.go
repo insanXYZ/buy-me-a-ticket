@@ -22,6 +22,7 @@ func NewGraphHandler(e *echo.Echo, validator *validator.Validate, gorm *gorm.DB,
 		AuthController:   controller.AuthController,
 		UserController:   controller.UserController,
 		TicketController: controller.TicketController,
+		OrderController:  controller.OrderController,
 	}
 
 	config := graph.Config{

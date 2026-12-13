@@ -1,50 +1,47 @@
 package services
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
 	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/entity"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/repository"
 	thirdparty "buymeaticket-backend/internal/third_party"
-	"context"
-	"errors"
-	"fmt"
-	"strings"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/midtrans/midtrans-go"
 	"github.com/midtrans/midtrans-go/snap"
 	"gorm.io/gorm"
-
-	"golang.org/x/sync/errgroup"
 )
 
-type PaymentService struct {
+type OrderService struct {
 	validator               *validator.Validate
 	midtrans                *thirdparty.Midtrans
 	userRepository          *repository.UserRepository
 	orderRepository         *repository.OrderRepository
 	orderDetailRepository   *repository.OrderDetailRepository
-	orderBuyerRepository    *repository.OrderBuyerRepository
 	ticketVariantRepository *repository.TicketVariantRepository
 	ticketRepository        *repository.TicketRepository
 }
 
-func NewPaymentService(validator *validator.Validate, midtrans *thirdparty.Midtrans, orderRepository *repository.OrderRepository, orderDetailRepository *repository.OrderDetailRepository, orderBuyerRepository *repository.OrderBuyerRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketRepository *repository.TicketRepository, userRepository *repository.UserRepository) *PaymentService {
-	return &PaymentService{
+func NewOrderService(validator *validator.Validate, midtrans *thirdparty.Midtrans, orderRepository *repository.OrderRepository, orderDetailRepository *repository.OrderDetailRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketRepository *repository.TicketRepository, userRepository *repository.UserRepository) *OrderService {
+	return &OrderService{
 		validator:               validator,
 		midtrans:                midtrans,
 		userRepository:          userRepository,
 		orderRepository:         orderRepository,
 		orderDetailRepository:   orderDetailRepository,
-		orderBuyerRepository:    orderBuyerRepository,
 		ticketVariantRepository: ticketVariantRepository,
 		ticketRepository:        ticketRepository,
 	}
 }
 
-func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.ClaimsJWT, input *model.CreateOrderInput) (*snap.Response, error) {
+func (p *OrderService) CreateOrderHandler(ctx context.Context, claims *dto.ClaimsJWT, input *model.CreateOrderInput) (*snap.Response, error) {
 	err := p.validator.Struct(input)
 	if err != nil {
 		return nil, err
@@ -55,7 +52,6 @@ func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.Cla
 	err = p.orderRepository.Tx(ctx, func(tx *gorm.DB) error {
 		u := p.userRepository.WithTx(tx)
 		tv := p.ticketVariantRepository.WithTx(tx)
-		ob := p.orderBuyerRepository.WithTx(tx)
 		od := p.orderDetailRepository.WithTx(tx)
 		o := p.orderRepository.WithTx(tx)
 
@@ -91,14 +87,6 @@ func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.Cla
 			return err
 		}
 
-		newOrderBuyer := &entity.OrderBuyer{
-			UserID:      claims.Sub,
-			PhoneNumber: input.PhoneNumber,
-			Email:       input.Email,
-			Name:        input.Name,
-			OrderID:     newOrder.ID,
-		}
-
 		newOrderDetail := &entity.OrderDetail{
 			TicketVariantID: input.TicketVariantID,
 			Quantity:        input.Quantity,
@@ -107,15 +95,10 @@ func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.Cla
 			Total:           variant.Price * input.Quantity,
 		}
 
-		group, gctx := errgroup.WithContext(ctx)
-
-		group.Go(func() error {
-			return ob.Create(gctx, newOrderBuyer)
-		})
-
-		group.Go(func() error {
-			return od.Create(gctx, newOrderDetail)
-		})
+		err = od.Create(ctx, newOrderDetail)
+		if err != nil {
+			return err
+		}
 
 		midtransReq := &snap.Request{
 			TransactionDetails: midtrans.TransactionDetails{
@@ -130,24 +113,21 @@ func (p *PaymentService) CreateOrderHandler(ctx context.Context, claims *dto.Cla
 				Email: user.Email,
 				Phone: user.PhoneNumber,
 				ShipAddr: &midtrans.CustomerAddress{
-					FName:   input.Name,
-					Phone:   input.PhoneNumber,
-					Address: input.Email,
+					FName:   user.Name,
+					Phone:   user.PhoneNumber,
+					Address: user.Email,
 				},
 			},
 		}
 
 		snapReps, err = p.midtrans.CreateTransaction(midtransReq)
-		if err != nil {
-			return err
-		}
-		return group.Wait()
+		return err
 	})
 
 	return snapReps, err
 }
 
-func (p *PaymentService) CallbackOrderHandler(ctx context.Context, input *dto.CallbackSnapRequest) error {
+func (p *OrderService) CallbackOrderHandler(ctx context.Context, input *dto.CallbackSnapRequest) error {
 	err := p.validator.Struct(input)
 	if err != nil {
 		return err
@@ -160,10 +140,10 @@ func (p *PaymentService) CallbackOrderHandler(ctx context.Context, input *dto.Ca
 	err = p.orderRepository.Tx(ctx, func(tx *gorm.DB) error {
 		o := p.orderRepository.WithTx(tx)
 
-		splitOrderId := strings.Split(input.OrderID, "-")
-		orderId := splitOrderId[1]
+		splitOrderID := strings.Split(input.OrderID, "-")
+		orderID := splitOrderID[1]
 
-		order, err := o.TakeByID(ctx, orderId)
+		order, err := o.TakeByID(ctx, orderID)
 		if err != nil {
 			return err
 		}
@@ -182,5 +162,8 @@ func (p *PaymentService) CallbackOrderHandler(ctx context.Context, input *dto.Ca
 	})
 
 	return err
+}
 
+func (p *OrderService) OrdersEoHandler(ctx context.Context, claims *dto.ClaimsJWT) ([]entity.Order, error) {
+	return p.orderRepository.FindOrdersEo(ctx, claims.Sub)
 }

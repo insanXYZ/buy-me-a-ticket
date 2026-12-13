@@ -7,7 +7,5 @@ import (
 )
 
 func NewRestHandler(e *echo.Echo, controller *controllers.WrapController) {
-
-	e.POST("/payment/callback", controller.PaymentController.CallbackOrder)
-
+	e.POST("/payment/callback", controller.OrderController.CallbackOrder)
 }

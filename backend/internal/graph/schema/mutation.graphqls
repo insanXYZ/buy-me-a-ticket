@@ -3,14 +3,17 @@ type Mutation {
   register(input: RegisterInput!): RegisterResponse
   refresh: RefreshTokenResponse
 
+  createOrder(input: CreateOrderInput!): CreateOrderResponse @auth(role:[User])
+
+  # eo
   createTicket(input: CreateTicketInput!): CreateTicketResponse @auth(role:[EventOrganizer])
   updateTicket(input: UpdateTicketInput!, ticket_id: Int!): UpdateTicketResponse @auth(role:[EventOrganizer])
   deleteTicket(ticket_id: Int!): DeleteTicketResponse @auth(role:[EventOrganizer])
 
+  # super admin
   createTicketCategory(input: CreateTicketCategoryInput!): CreateTicketCategoryResponse @auth(role:[SuperAdmin])
   updateTicketCategory(input: UpdateTicketCategoryInput!, ticket_category_id: Int!): UpdateTicketCategoryResponse @auth(role:[SuperAdmin])
   deleteTicketCategory(ticket_category_id: Int!): DeleteTicketCategoryResponse @auth(role:[SuperAdmin])
 
-  createOrder(input: CreateOrderInput!): CreateOrderResponse @auth(role:[User])
 }
 

@@ -2,22 +2,21 @@
 
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
-import { LoginRequestInfer, LoginRequestSchema, LoginResponse } from "@/dto/auth-request";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import { useMutation } from "@apollo/client/react";
-import { LOGIN_REQUEST_GRAPH } from "@/dto/auth-request-graph";
 import { useEffect } from "react";
 import ButtonAuth from "./auth/button-auth";
 import InputPassword from "./auth/input-password";
 import { ToastError, ToastSuccess } from "./toast";
 import { redirect } from "next/navigation";
+import { GRAPH_MUTATION_LOGIN, LoginRequestInfer, LoginRequestSchema, LoginResponse } from "@/dto/auth-dto";
 
 
 export function LoginForm() {
 
-  const [login, { data, loading, error }] = useMutation(LOGIN_REQUEST_GRAPH)
+  const [login, { data, loading, error }] = useMutation(GRAPH_MUTATION_LOGIN)
 
   const form = useForm<LoginRequestInfer>({
     resolver: zodResolver(LoginRequestSchema),

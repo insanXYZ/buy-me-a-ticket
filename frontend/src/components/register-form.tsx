@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
-import { REGISTER_ROLE, RegisterRequestInfer, RegisterRequestSchema } from "@/dto/auth-request";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@apollo/client/react";
-import { REGISTER_REQUEST_GRAPH, RegisterResponse } from "@/dto/auth-request-graph";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "./ui/field";
 import { Input } from "./ui/input";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
@@ -14,12 +12,13 @@ import InputPassword from "./auth/input-password";
 import { useEffect } from "react";
 import { ToastError, ToastSuccess } from "./toast";
 import { redirect } from "next/navigation";
+import { GRAPH_MUTATION_REGISTER, REGISTER_ROLE, RegisterRequestInfer, RegisterRequestSchema, RegisterResponse } from "@/dto/auth-dto";
 
 
 export function RegisterForm() {
 
 
-  const [register, { data, loading, error }] = useMutation(REGISTER_REQUEST_GRAPH)
+  const [register, { data, loading, error }] = useMutation(GRAPH_MUTATION_REGISTER)
 
   const form = useForm<RegisterRequestInfer>({
     resolver: zodResolver(RegisterRequestSchema),

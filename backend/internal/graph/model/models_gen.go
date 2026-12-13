@@ -7,15 +7,13 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"time"
 )
 
 type CreateOrderInput struct {
-	TicketID        int    `json:"ticket_id"`
-	TicketVariantID int    `json:"ticket_variant_id"`
-	Quantity        int    `json:"quantity"`
-	Name            string `json:"name" validate:"required,min=3"`
-	Email           string `json:"email" validate:"required,email"`
-	PhoneNumber     string `json:"phone_number" validate:"required,"`
+	TicketID        int `json:"ticket_id"`
+	TicketVariantID int `json:"ticket_variant_id"`
+	Quantity        int `json:"quantity"`
 }
 
 type CreateOrderResponse struct {
@@ -79,6 +77,21 @@ type MidtransSnapResponse struct {
 type Mutation struct {
 }
 
+type Order struct {
+	ID          int          `json:"id"`
+	Status      string       `json:"status"`
+	CreatedAt   time.Time    `json:"created_at"`
+	OrderDetail *OrderDetail `json:"order_detail"`
+}
+
+type OrderDetail struct {
+	ID            int            `json:"id"`
+	Quantity      int            `json:"quantity"`
+	Price         int            `json:"price"`
+	Total         int            `json:"total"`
+	TicketVariant *TicketVariant `json:"ticket_variant"`
+}
+
 type Query struct {
 }
 
@@ -101,7 +114,7 @@ type RegisterResponse struct {
 
 type Ticket struct {
 	ID             int              `json:"id"`
-	CategoryTicket *TicketCategory  `json:"category_ticket"`
+	TicketCategory *TicketCategory  `json:"ticket_category"`
 	Organizer      *User            `json:"organizer"`
 	TicketDetail   *TicketDetail    `json:"ticket_detail"`
 	TicketVariants []*TicketVariant `json:"ticket_variants"`

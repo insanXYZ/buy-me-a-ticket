@@ -1,5 +1,6 @@
-import { Download, Plus } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import ButtonCreateTicket from "./button-create-ticket";
 
 export default function TicketPrimaryButton() {
   return (
@@ -9,10 +10,7 @@ export default function TicketPrimaryButton() {
         <Download></Download>
       </Button>
 
-      <Button className="space-x-1">
-        Create
-        <Plus color="white"></Plus>
-      </Button>
+      <ButtonCreateTicket />
     </div>
   )
 }

@@ -1,4 +1,5 @@
-import { ReactNode } from "react"
+import { cn } from "cn"
+import { ComponentProps, ReactNode } from "react"
 
 interface MainTitleProps {
   title: string
@@ -19,10 +20,11 @@ export function MainTitle({ title, description, children }: MainTitleProps & { c
   )
 }
 
-export function Main({ children }: { children: ReactNode }) {
+export function Main({ className, ...props }: ComponentProps<"main">) {
   return (
-    <div className="w-full max-w-7xl flex flex-col gap-4 grow">
-      {children}
-    </div>
+    <main
+      className={cn("w-full max-w-7xl flex flex-col gap-4 grow", className)}
+      {...props}
+    />
   )
 }

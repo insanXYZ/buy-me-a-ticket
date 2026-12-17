@@ -49,6 +49,7 @@ type TicketDetail struct {
 	EventStartTime   string         `gorm:"column:event_start_time"`
 	EventEndTime     string         `gorm:"column:event_end_time"`
 	TermAndCondition string         `gorm:"column:term_and_condition"`
+	Image            string         `gorm:"column:image"`
 	CreatedAt        time.Time      `gorm:"column:created_at"`
 	UpdatedAt        sql.NullTime   `gorm:"column:updated_at"`
 

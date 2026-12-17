@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Ticket, X } from "lucide-react";
+import { LogOut, Menu, Ticket, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import useSession from "@/hooks/use-session";
+import { Spinner } from "./ui/spinner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "./ui/alert-dialog";
+import { Button } from "./ui/button";
 
 const navLinks = [
   { href: "/", label: "Beranda" },
@@ -13,6 +17,7 @@ const navLinks = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { user, loading } = useSession()
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -60,20 +65,54 @@ export function SiteHeader() {
             );
           })}
         </nav>
-
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/login"
-            className="rounded-full px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
-          >
-            Masuk
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
-          >
-            Daftar
-          </Link>
+          {loading ?? (
+            <Spinner data-icon="inline-start" />
+          )}
+
+          {!loading && user && (
+            <>
+              <Link
+                href="/dashboard"
+                className="rounded-full px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
+              >
+                Dashboard
+              </Link>
+              <AlertDialog>
+                <AlertDialogTrigger render={
+                  <Button className="rounded-full text-white bg-red-500 px-4 py-2 text-sm font-semibold transition-colors hover:bg-red-300  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400" ><LogOut color="white" /> Keluar</Button>
+                } />
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Yakin mau keluar dari aplikasi?</AlertDialogTitle>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                    <AlertDialogAction>Iya</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </>
+          )}
+
+
+          {!loading && !user && (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
+              >
+                Daftar
+              </Link>
+            </>
+          )}
+
         </div>
 
         <button

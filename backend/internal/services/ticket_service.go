@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"mime/multipart"
 	"slices"
 
 	"buymeaticket-backend/internal/dto"
@@ -141,6 +142,7 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 			EventStartTime:   ticketDetail.EventStartTime,
 			EventEndTime:     ticketDetail.EventEndTime,
 			Slug:             utils.CreateTicketSlug(ticketDetail.Title),
+			Image:            ticketDetail.Image,
 		}
 
 		newTicket := &entity.Ticket{
@@ -281,4 +283,8 @@ func (t *TicketService) RetrieveTicketWithSlugHandler(ctx context.Context, slug 
 
 func (t *TicketService) SerachTicketsHandler(ctx context.Context, search string) ([]entity.Ticket, error) {
 	return t.ticketRepository.SearchNameWithAllRelation(ctx, search)
+}
+
+func (t *TicketService) UploadTicketBannerHandler(ctx context.Context, fileHeader *multipart.FileHeader) (string, error) {
+	return utils.SaveBannerTicketImage(fileHeader)
 }

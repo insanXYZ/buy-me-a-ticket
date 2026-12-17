@@ -20,4 +20,5 @@ const (
 	SuccessUpdateTicket         = "Update ticket successful"
 	SuccessDeleteTicket         = "Delete ticket successful"
 	SuccessCreateOrder          = "Create order successful"
+	SuccessUploadTicketBanner   = "Success upload ticket banner"
 )

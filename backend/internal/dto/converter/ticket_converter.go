@@ -56,6 +56,7 @@ func TicketDetailEntityToModelGraph(td *entity.TicketDetail) *model.TicketDetail
 		EventStartTime:   td.EventStartTime,
 		EventEndTime:     td.EventEndTime,
 		TermAndCondition: td.TermAndCondition,
+		Image:            td.Image,
 	}
 }
 

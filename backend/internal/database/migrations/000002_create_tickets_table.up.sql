@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS ticket_details (
   event_start_time TIME NOT NULL,
   event_end_time TIME NOT NULL,
   term_and_condition TEXT NOT NULL,
+  image TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   PRIMARY KEY(id),

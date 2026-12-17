@@ -74,8 +74,7 @@ type MidtransSnapResponse struct {
 	RedirectURL string `json:"redirect_url"`
 }
 
-type Mutation struct {
-}
+type Mutation struct{}
 
 type Order struct {
 	ID          int          `json:"id"`
@@ -92,8 +91,7 @@ type OrderDetail struct {
 	TicketVariant *TicketVariant `json:"ticket_variant"`
 }
 
-type Query struct {
-}
+type Query struct{}
 
 type RefreshTokenResponse struct {
 	Success bool   `json:"success"`
@@ -135,6 +133,7 @@ type TicketDetail struct {
 	EventStartTime   string `json:"event_start_time"`
 	EventEndTime     string `json:"event_end_time"`
 	TermAndCondition string `json:"term_and_condition"`
+	Image            string `json:"image"`
 }
 
 type TicketDetailInput struct {
@@ -146,6 +145,7 @@ type TicketDetailInput struct {
 	EventStartTime   string   `json:"event_start_time" validate:"required"`
 	EventEndTime     string   `json:"event_end_time" validate:"required"`
 	TermAndCondition string   `json:"term_and_condition" validate:"required"`
+	Image            string   `json:"image" validate:"required"`
 }
 
 type TicketVariant struct {

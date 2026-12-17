@@ -37,7 +37,7 @@ func (a *AuthController) Login(ctx context.Context, input model.LoginInput) (*mo
 	cookie.Path = "/"
 	cookie.Secure = true
 
-	writer, err := utils.GetWriterRespCtx(ctx)
+	writer, err := utils.Graph.GetWriterRespCtx(ctx)
 	if err != nil {
 		return nil, err
 	}

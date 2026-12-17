@@ -27,6 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "./ui/button"
+import { DataTableToolbar } from "./data-table-toolbar"
+import { DataTablePagination } from "./data-table-pagination"
 
 export const features = tableFeatures({
   columnFilteringFeature,
@@ -46,11 +48,15 @@ export type DataTableFeatures = typeof features
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
+  searchKey: string
+  searchPlaceholder: string
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
+  searchKey,
+  searchPlaceholder
 }: DataTableProps<TData>) {
   const table = useTable({
     features,
@@ -59,7 +65,12 @@ export function DataTable<TData extends RowData>({
   })
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <DataTableToolbar
+        table={table}
+        searchPlaceholder={searchPlaceholder}
+        searchKey={searchKey}
+      />
       <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
@@ -101,25 +112,7 @@ export function DataTable<TData extends RowData>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          Next
-        </Button>
-      </div>
+      <DataTablePagination table={table} />
     </div>
-
   )
 }

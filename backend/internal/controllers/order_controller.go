@@ -25,7 +25,7 @@ func NewOrderController(orderService *services.OrderService) *OrderController {
 }
 
 func (p *OrderController) CreateOrder(ctx context.Context, input model.CreateOrderInput) (*model.CreateOrderResponse, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.CreateOrderResponse{
 			Status:  false,
@@ -68,7 +68,7 @@ func (p *OrderController) CallbackOrder(c *echo.Context) error {
 }
 
 func (p *OrderController) OrdersEo(ctx context.Context) ([]*model.Order, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return nil, err
 	}

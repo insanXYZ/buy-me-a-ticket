@@ -9,7 +9,11 @@ import (
 	"buymeaticket-backend/internal/dto"
 )
 
-func GetUserCtx(ctx context.Context) (*dto.ClaimsJWT, error) {
+var Graph graphUtil
+
+type graphUtil struct{}
+
+func (graphUtil) GetUserCtx(ctx context.Context) (*dto.ClaimsJWT, error) {
 	v, ok := ctx.Value(configs.CtxUserKey).(*dto.ClaimsJWT)
 	if !ok {
 		return nil, errors.New("Unauthorized")
@@ -18,7 +22,7 @@ func GetUserCtx(ctx context.Context) (*dto.ClaimsJWT, error) {
 	return v, nil
 }
 
-func GetWriterRespCtx(ctx context.Context) (http.ResponseWriter, error) {
+func (graphUtil) GetWriterRespCtx(ctx context.Context) (http.ResponseWriter, error) {
 	v, ok := ctx.Value(configs.CtxWriterKey).(http.ResponseWriter)
 	if !ok {
 		return nil, errors.New("Server was error")

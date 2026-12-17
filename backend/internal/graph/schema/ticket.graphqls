@@ -13,6 +13,7 @@ type TicketDetail {
   event_start_time: String!
   event_end_time: String!
   term_and_condition: String!
+  image: String!
 }
 
 type TicketVariant {
@@ -46,6 +47,7 @@ input TicketDetailInput {
   event_start_time: String! @goTag(key:"validate",value:"required")
   event_end_time: String! @goTag(key:"validate",value:"required")
   term_and_condition: String! @goTag(key:"validate",value:"required")
+  image: String! @goTag(key:"validate",value:"required")
 }
 
 input TicketVariantInput {

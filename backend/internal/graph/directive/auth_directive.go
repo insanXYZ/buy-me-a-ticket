@@ -12,7 +12,7 @@ import (
 )
 
 func AuthDirective(ctx context.Context, obj any, next graphql.Resolver, role []model.AuthRole) (res any, err error) {
-	user, err := utils.GetUserCtx(ctx)
+	user, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return nil, err
 	}

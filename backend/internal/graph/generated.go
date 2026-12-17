@@ -148,6 +148,7 @@ type ComplexityRoot struct {
 		EventEndTime     func(childComplexity int) int
 		EventStartTime   func(childComplexity int) int
 		ID               func(childComplexity int) int
+		Image            func(childComplexity int) int
 		Location         func(childComplexity int) int
 		Slug             func(childComplexity int) int
 		TermAndCondition func(childComplexity int) int
@@ -655,6 +656,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TicketDetail.ID(childComplexity), true
+	case "TicketDetail.image":
+		if e.ComplexityRoot.TicketDetail.Image == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketDetail.Image(childComplexity), true
 	case "TicketDetail.location":
 		if e.ComplexityRoot.TicketDetail.Location == nil {
 			break
@@ -1071,6 +1078,8 @@ func (ec *executionContext) childFields_TicketDetail(ctx context.Context, field 
 		return ec.fieldContext_TicketDetail_event_end_time(ctx, field)
 	case "term_and_condition":
 		return ec.fieldContext_TicketDetail_term_and_condition(ctx, field)
+	case "image":
+		return ec.fieldContext_TicketDetail_image(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TicketDetail", field.Name)
 }
@@ -3591,6 +3600,29 @@ func (ec *executionContext) fieldContext_TicketDetail_term_and_condition(_ conte
 	return graphql.NewScalarFieldContext("TicketDetail", field, false, false, "String")
 }
 
+func (ec *executionContext) _TicketDetail_image(ctx context.Context, field graphql.CollectedField, obj *model.TicketDetail) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketDetail_image(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Image, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketDetail_image(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketDetail", field, false, false, "String")
+}
+
 func (ec *executionContext) _TicketVariant_id(ctx context.Context, field graphql.CollectedField, obj *model.TicketVariant) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -5263,7 +5295,7 @@ func (ec *executionContext) unmarshalInputTicketDetailInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"title", "description", "location", "line_ups", "event_date", "event_start_time", "event_end_time", "term_and_condition"}
+	fieldsInOrder := [...]string{"title", "description", "location", "line_ups", "event_date", "event_start_time", "event_end_time", "term_and_condition", "image"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -5326,6 +5358,13 @@ func (ec *executionContext) unmarshalInputTicketDetailInput(ctx context.Context,
 				return it, err
 			}
 			it.TermAndCondition = data
+		case "image":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("image"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Image = data
 		}
 	}
 	return it, nil
@@ -6428,6 +6467,11 @@ func (ec *executionContext) _TicketDetail(ctx context.Context, sel ast.Selection
 			}
 		case "term_and_condition":
 			out.Values[i] = ec._TicketDetail_term_and_condition(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "image":
+			out.Values[i] = ec._TicketDetail_image(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

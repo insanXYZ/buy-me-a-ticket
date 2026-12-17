@@ -1,11 +1,12 @@
 package controllers
 
 import (
+	"context"
+
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/services"
 	"buymeaticket-backend/internal/utils"
-	"context"
 )
 
 type UserController struct {
@@ -19,11 +20,9 @@ func NewUserController(userService *services.UserService) *UserController {
 }
 
 func (u *UserController) Me(ctx context.Context) (*model.MeResponse, error) {
-
-	claims, _ := utils.GetUserCtx(ctx)
+	claims, _ := utils.Graph.GetUserCtx(ctx)
 
 	user, err := u.userService.MeHandler(ctx, claims)
-
 	if err != nil {
 		return &model.MeResponse{
 			Success: false,
@@ -41,5 +40,4 @@ func (u *UserController) Me(ctx context.Context) (*model.MeResponse, error) {
 			Role:  user.Role,
 		},
 	}, nil
-
 }

@@ -3,11 +3,14 @@ package controllers
 import (
 	"context"
 
+	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/converter"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/services"
 	"buymeaticket-backend/internal/utils"
+
+	"github.com/labstack/echo/v5"
 )
 
 type TicketController struct {
@@ -66,7 +69,7 @@ func (t *TicketController) DeleteTicketCategory(ctx context.Context, ticketCateg
 }
 
 func (t *TicketController) CreateTicket(ctx context.Context, input model.CreateTicketInput) (*model.CreateTicketResponse, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.CreateTicketResponse{
 			Status:  false,
@@ -89,7 +92,7 @@ func (t *TicketController) CreateTicket(ctx context.Context, input model.CreateT
 }
 
 func (t *TicketController) UpdateTicket(ctx context.Context, input model.UpdateTicketInput, ticketID int) (*model.UpdateTicketResponse, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.UpdateTicketResponse{
 			Status:  false,
@@ -112,7 +115,7 @@ func (t *TicketController) UpdateTicket(ctx context.Context, input model.UpdateT
 }
 
 func (t *TicketController) DeleteTicket(ctx context.Context, ticketID int) (*model.DeleteTicketResponse, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.DeleteTicketResponse{
 			Status:  false,
@@ -135,7 +138,7 @@ func (t *TicketController) DeleteTicket(ctx context.Context, ticketID int) (*mod
 }
 
 func (t *TicketController) TicketsEo(ctx context.Context) ([]*model.Ticket, error) {
-	claims, err := utils.GetUserCtx(ctx)
+	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -193,4 +196,20 @@ func (t *TicketController) TicketSearch(ctx context.Context, search string) ([]*
 	}
 
 	return resTickets, nil
+}
+
+func (t *TicketController) UploadTicketBanner(ctx *echo.Context) error {
+	fileHeader, err := ctx.FormFile("ticket_banner")
+	if err != nil {
+		return err
+	}
+
+	path, err := t.ticketService.UploadTicketBannerHandler(ctx.Request().Context(), fileHeader)
+	if err != nil {
+		return err
+	}
+
+	return utils.Rest.SuccessResponse(ctx, message.SuccessUploadTicketBanner, dto.SuccessUploadTicketBanner{
+		Filepath: path,
+	})
 }

@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useEffect, useState } from "react";
 import { useQuery } from "@apollo/client/react/compiled";
-import { GRAPH_QUERY_ME, MeResponse } from "@/dto/user-dto";
+import { GRAPH_QUERY_ME } from "@/graph/user-graph";
+import { MeResponse } from "@/dto/user-dto";
 
 export interface UserSession {
   id: number

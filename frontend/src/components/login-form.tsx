@@ -10,7 +10,6 @@ import { useEffect } from "react";
 import ButtonAuth from "./auth/button-auth";
 import InputPassword from "./auth/input-password";
 import { ToastError, ToastSuccess } from "./toast";
-import { redirect } from "next/navigation";
 import { GRAPH_MUTATION_LOGIN, LoginRequestInfer, LoginRequestSchema, LoginResponse } from "@/dto/auth-dto";
 
 
@@ -42,7 +41,7 @@ export function LoginForm() {
 
       if (isSuccess) {
         ToastSuccess(message)
-        redirect("/")
+        window.location.href = "/"
       } else {
         ToastError(message)
       }
@@ -72,7 +71,6 @@ export function LoginForm() {
                 id="email"
                 aria-invalid={fieldState.invalid}
                 placeholder="person@gmail.com"
-                autoComplete="off"
                 className={fieldClass}
               />
               {fieldState.invalid && (

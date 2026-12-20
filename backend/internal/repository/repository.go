@@ -11,11 +11,19 @@ type Repository[T any] struct {
 	db *gorm.DB
 }
 
+func (r *Repository[T]) FindAll(ctx context.Context) ([]T, error) {
+	var dst []T
+
+	err := r.db.WithContext(ctx).Find(&dst).Error
+
+	return dst, err
+}
+
 func (r *Repository[T]) Create(ctx context.Context, model *T) error {
 	return r.db.WithContext(ctx).Create(model).Error
 }
 
-func (r *Repository[T]) UpdateById(ctx context.Context, id any, model *T) error {
+func (r *Repository[T]) UpdateByID(ctx context.Context, id any, model *T) error {
 	return r.db.Where("id = ?", id).Updates(model).Error
 }
 

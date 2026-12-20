@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/collapsible"
 import { NavItem } from "@/navigation/route"
 import { ChevronRightIcon } from "lucide-react"
+import Link from "next/link"
 
 export function SidebarContentItems({
   items,
@@ -44,7 +45,9 @@ export function SidebarContentItems({
           <SidebarMenuSub>
             {item.items?.map((subItem) => (
               <SidebarMenuSubItem key={subItem.title}>
-                <SidebarMenuSubButton render={<a href={subItem.url} />}>
+                <SidebarMenuSubButton render={
+                  <Link href={subItem.url} />
+                }>
                   <span>{subItem.title}</span>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>

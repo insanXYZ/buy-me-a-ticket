@@ -69,3 +69,24 @@ func (a *AuthController) Register(ctx context.Context, input model.RegisterInput
 func (a *AuthController) Refresh(ctx context.Context) (*model.RefreshTokenResponse, error) {
 	return nil, nil
 }
+
+func (a *AuthController) Logout(ctx context.Context) (*model.LogoutResponse, error) {
+	writer, err := utils.Graph.GetWriterRespCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	cookie := new(http.Cookie)
+	cookie.Name = dto.HeaderJWTKey
+	cookie.HttpOnly = true
+	cookie.Path = "/"
+	cookie.Secure = true
+	cookie.MaxAge = -1
+
+	http.SetCookie(writer, cookie)
+
+	return &model.LogoutResponse{
+		Success: true,
+		Message: message.SuccessLogout,
+	}, nil
+}

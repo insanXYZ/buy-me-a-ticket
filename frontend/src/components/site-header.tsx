@@ -9,11 +9,18 @@ import useSession from "@/hooks/use-session";
 import { Spinner } from "./ui/spinner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import Image from "next/image";
 
 const navLinks = [
   { href: "/", label: "Beranda" },
   { href: "/events", label: "Semua Event" },
 ];
+
+const dashboardURLMap: Record<string, string> = {
+  "SuperAdmin": "/dashboard/admin",
+  "EventOrganizer": "/dashboard/event-organizer",
+  "User": "/dashboard/user",
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -36,9 +43,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 bg-neutral-950 text-neutral-100">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Buy Me a Ticket, beranda">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-orange-500 text-neutral-950">
-            <Ticket className="size-5" aria-hidden="true" />
-          </span>
+          <Image src="/buy-me-a-ticket-logo.png" width={40} height={40} alt="test" />
           <span className="font-display text-lg font-bold tracking-tight">
             Buy Me a Ticket
           </span>
@@ -73,7 +78,7 @@ export function SiteHeader() {
           {!loading && user && (
             <>
               <Link
-                href="/dashboard"
+                href={dashboardURLMap[user.role]}
                 className="rounded-full px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
               >
                 Dashboard

@@ -1,8 +1,9 @@
 package repository
 
 import (
-	"buymeaticket-backend/internal/entity"
 	"context"
+
+	"buymeaticket-backend/internal/entity"
 
 	"gorm.io/gorm"
 )

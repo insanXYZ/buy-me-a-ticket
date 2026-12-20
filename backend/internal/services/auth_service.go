@@ -1,16 +1,17 @@
 package services
 
 import (
+	"context"
+	"database/sql"
+	"errors"
+	"time"
+
 	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/message"
 	"buymeaticket-backend/internal/entity"
 	"buymeaticket-backend/internal/graph/model"
 	"buymeaticket-backend/internal/repository"
 	"buymeaticket-backend/internal/utils"
-	"context"
-	"database/sql"
-	"errors"
-	"time"
 
 	"github.com/go-playground/validator/v10"
 	"gorm.io/gorm"
@@ -29,7 +30,6 @@ func NewAuthService(validator *validator.Validate, userRepository *repository.Us
 }
 
 func (a *AuthService) LoginHandler(ctx context.Context, input *model.LoginInput) (string, error) {
-
 	var token string
 	err := a.validator.Struct(input)
 	if err != nil {
@@ -37,7 +37,6 @@ func (a *AuthService) LoginHandler(ctx context.Context, input *model.LoginInput)
 	}
 
 	err = a.userRepository.Tx(ctx, func(tx *gorm.DB) error {
-
 		txUserRepo := a.userRepository.WithTx(tx)
 
 		user, err := txUserRepo.TakeByEmail(ctx, input.Email)
@@ -53,7 +52,7 @@ func (a *AuthService) LoginHandler(ctx context.Context, input *model.LoginInput)
 			Time: time.Now(),
 		}
 
-		err = txUserRepo.UpdateById(ctx, user.ID, user)
+		err = txUserRepo.UpdateByID(ctx, user.ID, user)
 		if err != nil {
 			return err
 		}
@@ -70,7 +69,6 @@ func (a *AuthService) LoginHandler(ctx context.Context, input *model.LoginInput)
 
 		return nil
 	})
-
 	if err != nil {
 		return token, errors.New(message.ErrLogin)
 	}

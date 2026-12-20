@@ -4,6 +4,7 @@ import {
   ColumnDef,
   columnFilteringFeature,
   columnVisibilityFeature,
+  createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -26,7 +27,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Button } from "./ui/button"
 import { DataTableToolbar } from "./data-table-toolbar"
 import { DataTablePagination } from "./data-table-pagination"
 
@@ -50,6 +50,10 @@ interface DataTableProps<TData extends RowData> {
   data: TData[]
   searchKey: string
   searchPlaceholder: string
+}
+
+export function CreateColumnHelper<T extends RowData>() {
+  return createColumnHelper<DataTableFeatures, T>()
 }
 
 export function DataTable<TData extends RowData>({

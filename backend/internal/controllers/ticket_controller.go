@@ -27,13 +27,13 @@ func (t *TicketController) CreateTicketCategory(ctx context.Context, input model
 	err := t.ticketService.CreateTicketCategoryHandler(ctx, &input)
 	if err != nil {
 		return &model.CreateTicketCategoryResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.CreateTicketCategoryResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessCreateTicketCategory,
 	}, nil
 }
@@ -42,13 +42,13 @@ func (t *TicketController) UpdateTicketCategory(ctx context.Context, input model
 	err := t.ticketService.UpdateTicketCategoryHandler(ctx, &input, ticketCategoryID)
 	if err != nil {
 		return &model.UpdateTicketCategoryResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.UpdateTicketCategoryResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessUpdateTicketCategory,
 	}, nil
 }
@@ -57,13 +57,13 @@ func (t *TicketController) DeleteTicketCategory(ctx context.Context, ticketCateg
 	err := t.ticketService.DeleteTicketCategoryHandler(ctx, ticketCategoryID)
 	if err != nil {
 		return &model.DeleteTicketCategoryResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.DeleteTicketCategoryResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessDeleteTicketCategory,
 	}, nil
 }
@@ -72,7 +72,7 @@ func (t *TicketController) CreateTicket(ctx context.Context, input model.CreateT
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.CreateTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
@@ -80,13 +80,13 @@ func (t *TicketController) CreateTicket(ctx context.Context, input model.CreateT
 	err = t.ticketService.CreateTicketHandler(ctx, claims, &input)
 	if err != nil {
 		return &model.CreateTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.CreateTicketResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessCreateTicket,
 	}, nil
 }
@@ -95,7 +95,7 @@ func (t *TicketController) UpdateTicket(ctx context.Context, input model.UpdateT
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.UpdateTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
@@ -103,13 +103,13 @@ func (t *TicketController) UpdateTicket(ctx context.Context, input model.UpdateT
 	err = t.ticketService.UpdateTicketHandler(ctx, claims, ticketID, &input)
 	if err != nil {
 		return &model.UpdateTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.UpdateTicketResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessUpdateTicket,
 	}, nil
 }
@@ -118,7 +118,7 @@ func (t *TicketController) DeleteTicket(ctx context.Context, ticketID int) (*mod
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.DeleteTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
@@ -126,18 +126,18 @@ func (t *TicketController) DeleteTicket(ctx context.Context, ticketID int) (*mod
 	err = t.ticketService.DeleteTicketHandler(ctx, claims, ticketID)
 	if err != nil {
 		return &model.DeleteTicketResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.DeleteTicketResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessDeleteTicket,
 	}, nil
 }
 
-func (t *TicketController) TicketsEo(ctx context.Context) ([]*model.Ticket, error) {
+func (t *TicketController) TicketsEo(ctx context.Context) (*model.TicketsEOResponse, error) {
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return nil, err
@@ -154,10 +154,14 @@ func (t *TicketController) TicketsEo(ctx context.Context) ([]*model.Ticket, erro
 		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
 	}
 
-	return resTickets, nil
+	return &model.TicketsEOResponse{
+		Success: true,
+		Message: message.SuccessRetrieveTickets,
+		Data:    resTickets,
+	}, nil
 }
 
-func (t *TicketController) Tickets(ctx context.Context) ([]*model.Ticket, error) {
+func (t *TicketController) Tickets(ctx context.Context) (*model.TicketsResponse, error) {
 	tickets, err := t.ticketService.RetrieveTicketsHandler(ctx)
 	if err != nil {
 		return nil, err
@@ -169,10 +173,14 @@ func (t *TicketController) Tickets(ctx context.Context) ([]*model.Ticket, error)
 		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
 	}
 
-	return resTickets, nil
+	return &model.TicketsResponse{
+		Success: true,
+		Message: message.SuccessRetrieveTickets,
+		Data:    resTickets,
+	}, nil
 }
 
-func (t *TicketController) Ticket(ctx context.Context, slug string) (*model.Ticket, error) {
+func (t *TicketController) Ticket(ctx context.Context, slug string) (*model.TicketResponse, error) {
 	ticket, err := t.ticketService.RetrieveTicketWithSlugHandler(ctx, slug)
 	if err != nil {
 		return nil, err
@@ -180,10 +188,14 @@ func (t *TicketController) Ticket(ctx context.Context, slug string) (*model.Tick
 
 	modelTicket := converter.TicketEntityToModelGraph(&ticket)
 
-	return modelTicket, nil
+	return &model.TicketResponse{
+		Success: true,
+		Message: message.SuccessRetrieveTicket,
+		Data:    modelTicket,
+	}, nil
 }
 
-func (t *TicketController) TicketSearch(ctx context.Context, search string) ([]*model.Ticket, error) {
+func (t *TicketController) TicketSearch(ctx context.Context, search string) (*model.TicketsResponse, error) {
 	tickets, err := t.ticketService.SerachTicketsHandler(ctx, search)
 	if err != nil {
 		return nil, err
@@ -195,7 +207,11 @@ func (t *TicketController) TicketSearch(ctx context.Context, search string) ([]*
 		resTickets[i] = converter.TicketEntityToModelGraph(&ticket)
 	}
 
-	return resTickets, nil
+	return &model.TicketsResponse{
+		Success: true,
+		Message: message.SuccessRetrieveTickets,
+		Data:    resTickets,
+	}, nil
 }
 
 func (t *TicketController) UploadTicketBanner(ctx *echo.Context) error {
@@ -212,4 +228,27 @@ func (t *TicketController) UploadTicketBanner(ctx *echo.Context) error {
 	return utils.Rest.SuccessResponse(ctx, message.SuccessUploadTicketBanner, dto.SuccessUploadTicketBanner{
 		Filepath: path,
 	})
+}
+
+func (t *TicketController) TicketCategories(ctx context.Context) (*model.TicketCategoriesResponse, error) {
+	ticketCategories, err := t.ticketService.TicketCategoriesHandler(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resTicketCategories := make([]*model.TicketCategory, len(ticketCategories))
+
+	for i, ticketCategory := range ticketCategories {
+		resTicketCategories[i] = converter.TicketCategoryEntityToModelGraph(&ticketCategory)
+	}
+
+	return &model.TicketCategoriesResponse{
+		Success: true,
+		Message: message.SuccessRetrieveCategories,
+		Data:    resTicketCategories,
+	}, nil
+}
+
+func (t *TicketController) TicketsAdmin(ctx context.Context) (*model.TicketsAdminResponse, error) {
+	return nil, nil
 }

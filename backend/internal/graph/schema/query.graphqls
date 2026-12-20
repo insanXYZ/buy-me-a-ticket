@@ -2,12 +2,16 @@ type Query {
   me: MeResponse @auth(role:[All])
 
   # public
-  tickets: [Ticket!]!
-  ticket(slug: String!): Ticket
-  ticketSearch(search: String!): [Ticket!]!
+  tickets: TicketsResponse
+  ticket(slug: String!): TicketResponse
+  ticketSearch(search: String!): TicketsResponse
+
+  ticketCategories: TicketCategoriesResponse
 
   # eo
-  ticketsEO: [Ticket!]! @auth(role:[EventOrganizer])
+  ticketsEO: TicketsEOResponse @auth(role:[EventOrganizer])
   ordersEO: [Order!]! @auth(role:[EventOrganizer])
 
+  # super admin
+  ticketsAdmin: TicketsAdminResponse @auth(role:[SuperAdmin])
 }

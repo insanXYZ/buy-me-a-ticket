@@ -288,3 +288,11 @@ func (t *TicketService) SerachTicketsHandler(ctx context.Context, search string)
 func (t *TicketService) UploadTicketBannerHandler(ctx context.Context, fileHeader *multipart.FileHeader) (string, error) {
 	return utils.SaveBannerTicketImage(fileHeader)
 }
+
+func (t *TicketService) TicketCategoriesHandler(ctx context.Context) ([]entity.TicketCategory, error) {
+	return t.ticketCategoryRepository.FindAll(ctx)
+}
+
+func (t *TicketService) TicketsAdminHandler(ctx context.Context) ([]entity.Ticket, error) {
+	return nil, nil
+}

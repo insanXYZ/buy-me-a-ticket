@@ -27,7 +27,7 @@ type CreateTicketCategoryInput struct {
 }
 
 type CreateTicketCategoryResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 
@@ -38,17 +38,17 @@ type CreateTicketInput struct {
 }
 
 type CreateTicketResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 
 type DeleteTicketCategoryResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 
 type DeleteTicketResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 
@@ -61,6 +61,11 @@ type LoginResponse struct {
 	Success bool    `json:"success"`
 	Message string  `json:"message"`
 	Token   *string `json:"token,omitempty"`
+}
+
+type LogoutResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
 }
 
 type MeResponse struct {
@@ -113,9 +118,15 @@ type RegisterResponse struct {
 type Ticket struct {
 	ID             int              `json:"id"`
 	TicketCategory *TicketCategory  `json:"ticket_category"`
-	Organizer      *User            `json:"organizer"`
+	Organizer      *User            `json:"organizer,omitempty"`
 	TicketDetail   *TicketDetail    `json:"ticket_detail"`
 	TicketVariants []*TicketVariant `json:"ticket_variants"`
+}
+
+type TicketCategoriesResponse struct {
+	Success bool              `json:"success"`
+	Message string            `json:"message"`
+	Data    []*TicketCategory `json:"data"`
 }
 
 type TicketCategory struct {
@@ -148,6 +159,12 @@ type TicketDetailInput struct {
 	Image            string   `json:"image" validate:"required"`
 }
 
+type TicketResponse struct {
+	Success bool    `json:"success"`
+	Message string  `json:"message"`
+	Data    *Ticket `json:"data,omitempty"`
+}
+
 type TicketVariant struct {
 	ID     int      `json:"id"`
 	Name   string   `json:"name"`
@@ -165,12 +182,30 @@ type TicketVariantInput struct {
 	Active bool     `json:"active"`
 }
 
+type TicketsAdminResponse struct {
+	Success bool      `json:"success"`
+	Message string    `json:"message"`
+	Data    []*Ticket `json:"data"`
+}
+
+type TicketsEOResponse struct {
+	Success bool      `json:"success"`
+	Message string    `json:"message"`
+	Data    []*Ticket `json:"data"`
+}
+
+type TicketsResponse struct {
+	Success bool      `json:"success"`
+	Message string    `json:"message"`
+	Data    []*Ticket `json:"data"`
+}
+
 type UpdateTicketCategoryInput struct {
 	Name string `json:"name" validate:"required,gte=3"`
 }
 
 type UpdateTicketCategoryResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 
@@ -181,7 +216,7 @@ type UpdateTicketInput struct {
 }
 
 type UpdateTicketResponse struct {
-	Status  bool   `json:"status"`
+	Success bool   `json:"success"`
 	Message string `json:"message"`
 }
 

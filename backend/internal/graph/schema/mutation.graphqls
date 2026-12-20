@@ -2,6 +2,7 @@ type Mutation {
   login(input: LoginInput!): LoginResponse
   register(input: RegisterInput!): RegisterResponse
   refresh: RefreshTokenResponse
+  logout: LogoutResponse @auth(role:[All])
 
   createOrder(input: CreateOrderInput!): CreateOrderResponse @auth(role:[User])
 

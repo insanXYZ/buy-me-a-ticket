@@ -2,8 +2,6 @@
 
 import * as React from "react"
 
-import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
 import { TeamSwitcher } from "@/components/team-switcher"
 import {
@@ -14,8 +12,10 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon } from "lucide-react"
-import { NavItems } from "@/navigation/route"
 import { SidebarContentItems } from "./sidebar-content-item"
+import { UserSession } from "@/providers/session-provider"
+import { AdminNavItems, EONavItems, NavItem } from "@/navigation/route"
+import SidebarHeaderLogo from "./dashboard/sidebar-header-logo"
 
 // This is sample data.
 const data = {
@@ -177,14 +177,22 @@ const data = {
   ],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+interface AppSidebarProps {
+  user: UserSession
+  attr?: React.ComponentProps<typeof Sidebar>
+}
+
+export function AppSidebar({ user, ...props }: AppSidebarProps) {
+
+  const sidebarItem: NavItem[] = user.role === "SuperAdmin" ? AdminNavItems : EONavItems
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <SidebarHeaderLogo />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarContentItems items={NavItems} />
+        <SidebarContentItems items={sidebarItem} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />

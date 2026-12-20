@@ -28,14 +28,44 @@ type TicketVariant {
 type Ticket {
   id: Int!
   ticket_category: TicketCategory!
-  organizer: User!
+  organizer: User
   ticket_detail: TicketDetail!
   ticket_variants: [TicketVariant!]!
 }
 
-type CreateTicketResponse {
-  status: Boolean!
+type TicketResponse {
+  success: Boolean!
   message: String!
+  data: Ticket
+}
+
+type TicketsResponse {
+  success: Boolean!
+  message: String!
+  data: [Ticket!]!
+}
+
+type TicketsEOResponse {
+  success: Boolean!
+  message: String!
+  data: [Ticket!]!
+}
+
+type TicketsAdminResponse {
+  success: Boolean!
+  message: String!
+  data: [Ticket!]!
+}
+
+type CreateTicketResponse {
+  success: Boolean!
+  message: String!
+}
+
+type TicketCategoriesResponse {
+  success: Boolean!
+  message: String!
+  data: [TicketCategory!]!
 }
 
 input TicketDetailInput {
@@ -74,7 +104,7 @@ input CreateTicketInput {
 }
 
 type UpdateTicketResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
 }
 
@@ -85,7 +115,7 @@ input UpdateTicketInput {
 }
 
 type DeleteTicketResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
 }
 
@@ -94,7 +124,7 @@ input CreateTicketCategoryInput {
 }
 
 type CreateTicketCategoryResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
 }
 
@@ -103,12 +133,12 @@ input UpdateTicketCategoryInput {
 }
 
 type UpdateTicketCategoryResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
 }
 
 type DeleteTicketCategoryResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
 }
 

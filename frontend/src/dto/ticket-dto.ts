@@ -4,6 +4,10 @@ export interface CreateTicketCategoryResponse {
   createTicketCategory: BaseResponse
 }
 
+export interface UpdateTicketCategoryResponse {
+  updateTicketCategory: BaseResponse
+}
+
 export interface TicketCategory {
   id: number
   name: string

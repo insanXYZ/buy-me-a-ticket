@@ -94,3 +94,11 @@ export const GRAPH_QUERY_TICKET_CATEGORY = gql`
 
   ${GRAPH_FRAGMENT_TICKET_CATEGORY}
 `
+
+export const GRAPH_MUTATION_UPDATE_TICKET_CATEGORY = gql`
+  mutation UpdateTicketCategory($input: UpdateTicketCategoryInput!, $ticket_category_id: Int!) {
+    updateTicketCategory(input: $input, ticket_category_id: $ticket_category_id) {
+      ${GRAPH_BASE_RESPONSE}
+    }
+  }
+` 

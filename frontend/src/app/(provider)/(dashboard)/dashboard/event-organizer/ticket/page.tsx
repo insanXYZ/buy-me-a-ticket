@@ -6,6 +6,8 @@ import TicketPrimaryButton from "@/components/dashboard/ticket/ticket-primary-bu
 
 export default function TicketPage() {
 
+  // const { loading, error, refetch, data } = useQuery(GRAPH_QUERY_TICKET_CATEGORY)
+
   return (
     <Main>
       <MainTitle title="Kategori Tiket" description="Lihat atau Atur Kategori Tiket">

@@ -5,3 +5,9 @@ export const CreateTicketCategorySchema = z.object({
 })
 
 export type CreateTicketCategoryInfer = z.infer<typeof CreateTicketCategorySchema>
+
+export const UpdateTicketCategorySchema = z.object({
+  name: z.string().min(3)
+})
+
+export type UpdateTicketCategoryInfer = z.infer<typeof UpdateTicketCategorySchema>

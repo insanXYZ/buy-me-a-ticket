@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/table"
 import { DataTableToolbar } from "./data-table-toolbar"
 import { DataTablePagination } from "./data-table-pagination"
+import { Spinner } from "./ui/spinner"
 
 export const features = tableFeatures({
   columnFilteringFeature,
@@ -50,6 +51,7 @@ interface DataTableProps<TData extends RowData> {
   data: TData[]
   searchKey: string
   searchPlaceholder: string
+  loading?: boolean
 }
 
 export function CreateColumnHelper<T extends RowData>() {
@@ -60,6 +62,7 @@ export function DataTable<TData extends RowData>({
   columns,
   data,
   searchKey,
+  loading,
   searchPlaceholder
 }: DataTableProps<TData>) {
   const table = useTable({
@@ -93,23 +96,35 @@ export function DataTable<TData extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
+            {!loading && (
+              table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    No results.
+                  </TableCell>
                 </TableRow>
-              ))
-            ) : (
+              )
+            )}
+
+            {loading && (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
+                <TableCell colSpan={columns.length + 1} className="h-24 text-center">
+                  <div className="flex h-full w-full items-center justify-center">
+                    <Spinner />
+                  </div>
                 </TableCell>
               </TableRow>
             )}

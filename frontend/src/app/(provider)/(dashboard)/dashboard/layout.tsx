@@ -17,6 +17,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import useSession from "@/hooks/use-session";
+import LoadingScreen from "@/components/loading-screen";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const { loading, user } = useSession()
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     )
   } else if (!loading && !user) {
     return (
-      <div>loading</div>
+      <LoadingScreen />
     )
   }
 }

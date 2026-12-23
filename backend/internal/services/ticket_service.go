@@ -18,20 +18,24 @@ import (
 )
 
 type TicketService struct {
-	validator                *validator.Validate
-	ticketRepository         *repository.TicketRepository
-	ticketCategoryRepository *repository.TicketCategoryRepository
-	ticketVariantRepository  *repository.TicketVariantRepository
-	ticketDetailRepository   *repository.TicketDetailRepository
+	validator                       *validator.Validate
+	ticketRepository                *repository.TicketRepository
+	ticketCategoryRepository        *repository.TicketCategoryRepository
+	ticketVariantRepository         *repository.TicketVariantRepository
+	ticketDetailRepository          *repository.TicketDetailRepository
+	ticketApprovalRepository        *repository.TicketApprovalRepository
+	ticketApprovalHistoryRepository *repository.TicketApprovalHistoryRepository
 }
 
-func NewTicketService(validator *validator.Validate, ticketRepository *repository.TicketRepository, ticketCategoryRepository *repository.TicketCategoryRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketDetailRepository *repository.TicketDetailRepository) *TicketService {
+func NewTicketService(validator *validator.Validate, ticketRepository *repository.TicketRepository, ticketCategoryRepository *repository.TicketCategoryRepository, ticketVariantRepository *repository.TicketVariantRepository, ticketDetailRepository *repository.TicketDetailRepository, ticketApprovalRepository *repository.TicketApprovalRepository, ticketApprovalHistoryRepository *repository.TicketApprovalHistoryRepository) *TicketService {
 	return &TicketService{
-		validator:                validator,
-		ticketRepository:         ticketRepository,
-		ticketCategoryRepository: ticketCategoryRepository,
-		ticketVariantRepository:  ticketVariantRepository,
-		ticketDetailRepository:   ticketDetailRepository,
+		validator:                       validator,
+		ticketRepository:                ticketRepository,
+		ticketCategoryRepository:        ticketCategoryRepository,
+		ticketVariantRepository:         ticketVariantRepository,
+		ticketDetailRepository:          ticketDetailRepository,
+		ticketApprovalRepository:        ticketApprovalRepository,
+		ticketApprovalHistoryRepository: ticketApprovalHistoryRepository,
 	}
 }
 
@@ -289,10 +293,57 @@ func (t *TicketService) UploadTicketBannerHandler(ctx context.Context, fileHeade
 	return utils.SaveBannerTicketImage(fileHeader)
 }
 
-func (t *TicketService) TicketCategoriesHandler(ctx context.Context) ([]entity.TicketCategory, error) {
-	return t.ticketCategoryRepository.FindAll(ctx)
+func (t *TicketService) TicketCategoriesHandler(ctx context.Context) ([]entity.TicketCategoryWithNumberOfTickets, error) {
+	return t.ticketCategoryRepository.FindAllWithNumberOfTickets(ctx)
 }
 
 func (t *TicketService) TicketsAdminHandler(ctx context.Context) ([]entity.Ticket, error) {
 	return nil, nil
+}
+
+func (t *TicketService) TicketApprovalsAdminHandler(ctx context.Context) ([]entity.TicketApproval, error) {
+	return t.ticketApprovalRepository.FindAllWithTicket(ctx)
+}
+
+func (t *TicketService) ReviewTicketApprovalAdminHandler(ctx context.Context, claims *dto.ClaimsJWT, ticketApprovalID int, input *model.ReviewTicketApprovalInput) error {
+	if !input.Status.IsValid() {
+		return errors.New(message.ErrInvalidTicketApprovalStatus)
+	}
+
+	err := t.ticketApprovalRepository.Tx(ctx, func(tx *gorm.DB) error {
+		ticketApprovalTx := t.ticketApprovalRepository.WithTx(tx)
+		ticketApprovalHistoryTx := t.ticketApprovalHistoryRepository.WithTx(tx)
+
+		ticketApproval, err := ticketApprovalTx.TakeByID(ctx, ticketApprovalID)
+		if err != nil {
+			return err
+		}
+
+		if ticketApproval.Status != entity.PendingTicket {
+			return errors.New(message.ErrActTicketApprovalNotPending)
+		}
+
+		newTicketApprovalHistories := &entity.TicketApprovalHistory{
+			TicketID:         ticketApproval.TicketID,
+			TicketApprovalID: ticketApprovalID,
+			FromStatus:       ticketApproval.Status,
+			ToStatus:         entity.TicketApprovalStatus(input.Status),
+			ReviewedBy:       claims.Sub,
+		}
+
+		if input.Reason != nil {
+			newTicketApprovalHistories.Reason = *input.Reason
+		}
+
+		err = ticketApprovalHistoryTx.Create(ctx, newTicketApprovalHistories)
+		if err != nil {
+			return err
+		}
+
+		ticketApproval.Status = input.Status.String()
+
+		return ticketApprovalTx.UpdateByID(ctx, ticketApprovalID, ticketApproval)
+	})
+
+	return err
 }

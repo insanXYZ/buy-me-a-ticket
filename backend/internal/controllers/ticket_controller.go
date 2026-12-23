@@ -236,10 +236,15 @@ func (t *TicketController) TicketCategories(ctx context.Context) (*model.TicketC
 		return nil, err
 	}
 
-	resTicketCategories := make([]*model.TicketCategory, len(ticketCategories))
+	resTicketCategories := make([]*model.ItemTicketCategoriesResponse, len(ticketCategories))
 
 	for i, ticketCategory := range ticketCategories {
-		resTicketCategories[i] = converter.TicketCategoryEntityToModelGraph(&ticketCategory)
+		resTicketCategories[i] = &model.ItemTicketCategoriesResponse{
+			ID:              ticketCategory.ID,
+			Name:            ticketCategory.Name,
+			NumberOfTickets: ticketCategory.NumberOfTickets,
+			CreatedAt:       ticketCategory.CreatedAt.String(),
+		}
 	}
 
 	return &model.TicketCategoriesResponse{
@@ -251,4 +256,37 @@ func (t *TicketController) TicketCategories(ctx context.Context) (*model.TicketC
 
 func (t *TicketController) TicketsAdmin(ctx context.Context) (*model.TicketsAdminResponse, error) {
 	return nil, nil
+}
+
+func (t *TicketController) TicketApprovalsAdmin(ctx context.Context) (*model.TicketApprovalsAdminResponse, error) {
+	ticketApprovals, err := t.ticketService.TicketApprovalsAdminHandler(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resTicketApprovals := make([]*model.TicketApproval, len(ticketApprovals))
+
+	for i, ticketApproval := range ticketApprovals {
+		resTicketApprovals[i] = converter.TicketApprovalEntityToModelGraph(&ticketApproval)
+	}
+
+	return &model.TicketApprovalsAdminResponse{
+		Success: true,
+		Message: message.SuccessRetrieveTicketApprovals,
+		Data:    resTicketApprovals,
+	}, nil
+}
+
+func (t *TicketController) ReviewTicketApproval(ctx context.Context, ticketApprovalID int, input model.ReviewTicketApprovalInput) (*model.ReviewTicketApprovalResponse, error) {
+	claims, err := utils.Graph.GetUserCtx(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	err = t.ticketService.ReviewTicketApprovalAdminHandler(ctx, claims, ticketApprovalID, &input)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.ReviewTicketApprovalResponse{}, nil
 }

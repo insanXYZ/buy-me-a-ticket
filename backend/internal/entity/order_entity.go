@@ -8,9 +8,9 @@ import (
 type OrderStatus string
 
 const (
-	PENDING OrderStatus = "PENDING"
-	FAILED  OrderStatus = "FAILED"
-	SUCCESS OrderStatus = "SUCCESS"
+	PendingOrder OrderStatus = "PENDING"
+	FailedOrder  OrderStatus = "FAILED"
+	SuccessOrder OrderStatus = "SUCCESS"
 )
 
 type Order struct {

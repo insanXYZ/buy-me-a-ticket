@@ -1,26 +1,17 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Field, FieldError, FieldGroup } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { UpdateTicketCategoryInfer, UpdateTicketCategorySchema } from "@/zod/schema/ticket-schema"
-import { Controller, useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect } from "react"
-import { ToastError, ToastSuccess } from "@/components/toast"
+import { ToastSuccess } from "@/components/toast"
 import { TicketCategory, UpdateTicketCategoryResponse } from "@/dto/ticket-dto"
 import { GRAPH_MUTATION_UPDATE_TICKET_CATEGORY, GRAPH_QUERY_TICKET_CATEGORY } from "@/graph/ticket-graph"
 import { useMutation } from "@/hooks/apollo"
+import { Controller, useForm } from "react-hook-form"
+import { UpdateTicketCategoryInfer, UpdateTicketCategorySchema } from "@/zod/schema/ticket-schema"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Field, FieldError, FieldGroup } from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
 
 interface DialogEditTicketCategoryProps {
   ticket: TicketCategory
@@ -29,11 +20,16 @@ interface DialogEditTicketCategoryProps {
 }
 
 export default function DialogEditTicketCategory({ ticket, open, onOpenChange }: DialogEditTicketCategoryProps) {
-  const [updateTicketCategory, { loading, data, error }] = useMutation({
+  const [updateTicketCategory] = useMutation({
     query: GRAPH_MUTATION_UPDATE_TICKET_CATEGORY,
     refetchQueries: [
       { query: GRAPH_QUERY_TICKET_CATEGORY }
-    ]
+    ],
+    onCompleted: (data: UpdateTicketCategoryResponse) => {
+      ToastSuccess(data.updateTicketCategory.message)
+      form.reset()
+      onOpenChange(false)
+    }
   })
 
   const form = useForm<UpdateTicketCategoryInfer>({
@@ -51,19 +47,6 @@ export default function DialogEditTicketCategory({ ticket, open, onOpenChange }:
       }
     })
   }
-
-  useEffect(() => {
-    if (!loading && data) {
-      const res = data as UpdateTicketCategoryResponse
-      if (!error) {
-        ToastSuccess(res.updateTicketCategory.message)
-        form.reset()
-        onOpenChange(false)
-      } else {
-        ToastError(res.updateTicketCategory.message)
-      }
-    }
-  }, [loading, error])
 
 
   return (

@@ -8,6 +8,12 @@ export const GRAPH_FRAGMENT_TICKET_CATEGORY = gql`
     name
   }
 `
+export const GRAPH_FIELD_TICKET_CATEGORY = `
+  id
+  name
+`
+
+
 export const GRAPH_FRAGMENT_TICKET_DETAIL = gql`
   fragment TicketDetailFragment on TicketDetail {
     id
@@ -44,9 +50,9 @@ export const GRAPH_FRAGMENT_TICKET = gql`
     ticket_detail {
       ...TicketDetailFragment
     }
-    ticket_variants {
+    ticket_variants @skip(if: $skip_ticket_variants) {
       ...TicketVariantFragment
-    }
+    } 
   }
   ${GRAPH_FRAGMENT_TICKET_CATEGORY}
   ${GRAPH_FRAGMENT_USER}
@@ -87,12 +93,12 @@ export const GRAPH_QUERY_TICKET_CATEGORY = gql`
     ticketCategories {
       ${GRAPH_BASE_RESPONSE}
       data {
-        ...TicketCategoryFragment       
+        ${GRAPH_FIELD_TICKET_CATEGORY}
+        number_of_tickets
       }
     }
   }
 
-  ${GRAPH_FRAGMENT_TICKET_CATEGORY}
 `
 
 export const GRAPH_MUTATION_UPDATE_TICKET_CATEGORY = gql`
@@ -101,4 +107,47 @@ export const GRAPH_MUTATION_UPDATE_TICKET_CATEGORY = gql`
       ${GRAPH_BASE_RESPONSE}
     }
   }
-` 
+`
+
+export const GRAPH_MUTATION_REVIEW_TICKET_APPROVAL = gql`
+  mutation ReviewTicketApproval($ticket_approval_id: Int!, $input: ReviewTicketApprovalInput!) {
+    reviewTicketApproval(ticket_approval_id: $ticket_approval_id, input: $input) {
+      ${GRAPH_BASE_RESPONSE}
+    }
+  }
+`
+
+
+export const GRAPH_MUTATION_DELETE_TICKET_CATEGORY = gql`
+  mutation DeleteTicketCategory($ticket_category_id: Int!) {
+    deleteTicketCategory(ticket_category_id: $ticket_category_id) {
+      ${GRAPH_BASE_RESPONSE}
+    }
+  }
+`
+
+export const GRAPH_FRAGMENT_TICKET_APPROVAL = gql`
+  fragment TicketApprovalFragment on TicketApproval {
+    id
+    status
+    created_at
+    ticket {
+      ...TicketFragment
+    }
+  }
+
+  ${GRAPH_FRAGMENT_TICKET}
+`
+
+export const GRAPH_QUERY_TICKET_APPROVALS_ADMIN = gql`
+  query TicketApprovalsAdmin($skip_ticket_variants: Boolean = true) {
+    ticketApprovalsAdmin {
+      ${GRAPH_BASE_RESPONSE}
+      data {
+        ...TicketApprovalFragment
+      }
+    }
+  }
+
+  ${GRAPH_FRAGMENT_TICKET_APPROVAL}
+`

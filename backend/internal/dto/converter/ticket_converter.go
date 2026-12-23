@@ -74,3 +74,17 @@ func TicketVariantEntitytoModelGraph(tv *entity.TicketVariant) *model.TicketVari
 		Active: tv.Active,
 	}
 }
+
+func TicketApprovalEntityToModelGraph(ta *entity.TicketApproval) *model.TicketApproval {
+	if ta == nil {
+		return nil
+	}
+
+	return &model.TicketApproval{
+		ID:        ta.ID,
+		TicketID:  ta.TicketID,
+		Status:    model.TicketApprovalStatus(ta.Status),
+		CreatedAt: ta.CreatedAt,
+		Ticket:    TicketEntityToModelGraph(ta.Ticket),
+	}
+}

@@ -8,10 +8,19 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
   PRIMARY KEY(id)
 );
 
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ticket_status') THEN
+        CREATE TYPE ticket_status AS ENUM ('pending','accept','reject','take-down');
+    END IF;
+END
+$$;
+
 CREATE TABLE IF NOT EXISTS tickets (
   id SERIAL,
   user_id INTEGER NOT NULL,
   ticket_category_id INTEGER NOT NULL,
+  status ticket_status NOT NULL DEFAULT 'pending',
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   deleted_at TIMESTAMPTZ,
@@ -37,6 +46,37 @@ CREATE TABLE IF NOT EXISTS ticket_details (
   updated_at TIMESTAMPTZ,
   PRIMARY KEY(id),
   FOREIGN KEY(ticket_id) REFERENCES tickets(id)
+);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ticket_approval_status') THEN
+        CREATE TYPE ticket_approval_status AS ENUM ('pending','accept','reject');
+    END IF;
+END
+$$;
+
+CREATE TABLE IF NOT EXISTS ticket_approvals (
+  id SERIAL NOT NULL,
+  ticket_id INTEGER NOT NULL,
+  status ticket_approval_status NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ,
+  PRIMARY KEY(ID),
+  FOREIGN KEY(ticket_id) REFERENCES tickets(id)
+);
+
+CREATE TABLE IF NOT EXISTS ticket_approval_histories (
+  id SERIAL NOT NULL,
+  ticket_id INTEGER NOT NULL,
+  ticket_approval_id INTEGER,
+  from_status ticket_status NOT NULL,
+  to_status ticket_status NOT NULL,
+  reason TEXT NOT NULL,
+  reviewed_by INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(ticket_id) REFERENCES tickets(id),
+  FOREIGN KEY(ticket_approval_id) REFERENCES ticket_approvals(id)
 );
 
 CREATE TABLE IF NOT EXISTS ticket_variants (

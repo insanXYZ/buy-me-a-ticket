@@ -63,10 +63,10 @@ export default function ButtonCreateTicketCategory() {
 
 
   return (
-    <Dialog open={open}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <ButtonCreate onClick={() => setOpen(!open)} />
       <DialogContent className="sm:max-w-sm">
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Tambah Kategori</DialogTitle>
             <DialogDescription>

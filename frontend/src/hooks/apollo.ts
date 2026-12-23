@@ -6,14 +6,16 @@ export interface MutationProps {
   query: DocumentNode
   withToast?: boolean
   refetchQueries: InternalRefetchQueriesInclude
+  onCompleted?: (data: any) => void
 }
 
-export const useMutation = (props: MutationProps) => {
+export function useMutation(props: MutationProps) {
   return mutation(
     props.query,
     {
       refetchQueries: props.refetchQueries,
       awaitRefetchQueries: true,
+      onCompleted: props.onCompleted
     }
   )
 }

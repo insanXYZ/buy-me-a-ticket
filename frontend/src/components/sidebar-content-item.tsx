@@ -19,20 +19,24 @@ import {
 import { NavItem } from "@/navigation/route"
 import { ChevronRightIcon } from "lucide-react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export function SidebarContentItems({
   items,
 }: {
   items: NavItem[]
 }) {
-  const { isMobile } = useSidebar()
+  const pathname = usePathname()
 
   const CollapsibleItem = ({ item }: { item: NavItem }) => {
+    const urls = item.items?.map((item) => item.url)
+
     return (
       <Collapsible
         key={item.title}
         className="group/collapsible"
         render={<SidebarMenuItem />}
+        defaultOpen={urls?.includes(pathname)}
       >
         <CollapsibleTrigger
           render={<SidebarMenuButton tooltip={item.title} />}
@@ -45,7 +49,7 @@ export function SidebarContentItems({
           <SidebarMenuSub>
             {item.items?.map((subItem) => (
               <SidebarMenuSubItem key={subItem.title}>
-                <SidebarMenuSubButton render={
+                <SidebarMenuSubButton className={pathname === subItem.url ? "bg-sidebar-accent" : ""} render={
                   <Link href={subItem.url} />
                 }>
                   <span>{subItem.title}</span>
@@ -61,7 +65,7 @@ export function SidebarContentItems({
   const UnCollapsibleItem = ({ item }: { item: NavItem }) => {
     return (
       <SidebarMenuItem key={item.title}>
-        <SidebarMenuButton render={<a href={item.url} />}>
+        <SidebarMenuButton render={<Link href={item.url!} />}>
           <item.icon />
           <span>{item.title}</span>
         </SidebarMenuButton>

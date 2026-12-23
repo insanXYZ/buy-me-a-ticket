@@ -11,3 +11,10 @@ export const UpdateTicketCategorySchema = z.object({
 })
 
 export type UpdateTicketCategoryInfer = z.infer<typeof UpdateTicketCategorySchema>
+
+export const ReviewTicketApprovalSchema = z.object({
+  status: z.enum(["reject", "accept"]),
+  reason: z.string().max(255)
+})
+
+export type ReviewTicketApprovalInfer = z.infer<typeof ReviewTicketApprovalSchema>

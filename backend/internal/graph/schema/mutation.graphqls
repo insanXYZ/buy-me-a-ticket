@@ -1,4 +1,5 @@
 type Mutation {
+
   login(input: LoginInput!): LoginResponse
   register(input: RegisterInput!): RegisterResponse
   refresh: RefreshTokenResponse
@@ -16,5 +17,6 @@ type Mutation {
   updateTicketCategory(input: UpdateTicketCategoryInput!, ticket_category_id: Int!): UpdateTicketCategoryResponse @auth(role:[SuperAdmin])
   deleteTicketCategory(ticket_category_id: Int!): DeleteTicketCategoryResponse @auth(role:[SuperAdmin])
 
+  reviewTicketApproval(ticket_approval_id: Int!, input: ReviewTicketApprovalInput!): ReviewTicketApprovalResponse @auth(role:[SuperAdmin])
 }
 

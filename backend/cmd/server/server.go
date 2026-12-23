@@ -49,12 +49,14 @@ func main() {
 	ticketCategoryRepository := repository.NewTicketCategoryRepository(db)
 	ticketVariantRepository := repository.NewTicketVariantRepository(db)
 	ticketDetailRepository := repository.NewTicketDetailRepository(db)
+	ticketApprovalRepository := repository.NewTicketApprovalRepository(db)
+	ticketApprovalHistoryRepository := repository.NewTicketApprovalHistoryRepository(db)
 	orderRepository := repository.NewOrderRepository(db)
 	orderDetailRepository := repository.NewOrderDetailRepository(db)
 
 	userService := services.NewUserService(v, userRepository)
 	authService := services.NewAuthService(v, userRepository)
-	ticketService := services.NewTicketService(v, ticketRepository, ticketCategoryRepository, ticketVariantRepository, ticketDetailRepository)
+	ticketService := services.NewTicketService(v, ticketRepository, ticketCategoryRepository, ticketVariantRepository, ticketDetailRepository, ticketApprovalRepository, ticketApprovalHistoryRepository)
 	orderService := services.NewOrderService(v, midtrans, orderRepository, orderDetailRepository, ticketVariantRepository, ticketRepository, userRepository)
 
 	userController := controllers.NewUserController(userService)

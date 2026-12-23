@@ -28,7 +28,7 @@ type TicketVariant {
 type Ticket {
   id: Int!
   ticket_category: TicketCategory!
-  organizer: User
+  organizer: User!
   ticket_detail: TicketDetail!
   ticket_variants: [TicketVariant!]!
 }
@@ -62,10 +62,17 @@ type CreateTicketResponse {
   message: String!
 }
 
+type ItemTicketCategoriesResponse {
+  id: Int!
+  name: String!
+  number_of_tickets: Int!
+  created_at: String!
+}
+
 type TicketCategoriesResponse {
   success: Boolean!
   message: String!
-  data: [TicketCategory!]!
+  data: [ItemTicketCategoriesResponse!]!
 }
 
 input TicketDetailInput {
@@ -142,3 +149,26 @@ type DeleteTicketCategoryResponse {
   message: String!
 }
 
+type TicketApproval {
+  id: Int!
+  ticket_id: Int!
+  status: TicketApprovalStatus!
+  created_at:Time!
+  ticket: Ticket!
+}
+
+type TicketApprovalsAdminResponse {
+  success: Boolean!
+  message: String!
+  data: [TicketApproval!]!
+}
+
+input ReviewTicketApprovalInput {
+  status: ReviewTicketApprovalStatus!
+  reason: String
+}
+
+type ReviewTicketApprovalResponse {
+  success: Boolean!
+  message: String!
+}

@@ -9,9 +9,11 @@ import {
 import { EllipsisVertical, SquarePen, Trash } from "lucide-react";
 import { useState } from "react";
 import DialogEditTicketCategory from "./dialog-edit-ticket-category";
+import DialogDeleteTicketCategory from "./dialog-delete-ticket-category";
 
 export default function DropdownAction({ ticket }: { ticket: TicketCategory }) {
   const [openEdit, setOpenEdit] = useState(false)
+  const [openDelete, setOpenDelete] = useState(false)
 
 
   return (
@@ -25,7 +27,7 @@ export default function DropdownAction({ ticket }: { ticket: TicketCategory }) {
             <SquarePen />
             Edit
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setOpenDelete(true)}>
             <Trash />
             Hapus
           </DropdownMenuItem>
@@ -33,6 +35,7 @@ export default function DropdownAction({ ticket }: { ticket: TicketCategory }) {
       </DropdownMenu >
 
       <DialogEditTicketCategory onOpenChange={setOpenEdit} open={openEdit} ticket={ticket} />
+      <DialogDeleteTicketCategory onOpenChange={setOpenDelete} open={openDelete} ticket={ticket} />
 
     </>
 

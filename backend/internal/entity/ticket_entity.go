@@ -15,14 +15,29 @@ type TicketCategory struct {
 	UpdatedAt sql.NullTime `gorm:"column:updated_at"`
 }
 
+type TicketCategoryWithNumberOfTickets struct {
+	TicketCategory
+	NumberOfTickets int `gorm:"column:number_of_tickets"`
+}
+
 func (TicketCategory) TableName() string {
 	return "ticket_categories"
 }
+
+type TicketStatus = string
+
+const (
+	PendingTicket  TicketStatus = "pending"
+	AcceptTicket   TicketStatus = "accept"
+	RejectTicket   TicketStatus = "reject"
+	TakeDownTicket TicketStatus = "take-down"
+)
 
 type Ticket struct {
 	ID               int            `gorm:"primaryKey;column:id"`
 	UserID           int            `gorm:"column:user_id"`
 	TicketCategoryID int            `gorm:"column:ticket_category_id"`
+	Status           TicketStatus   `gorm:"column:status"`
 	CreatedAt        time.Time      `gorm:"column:created_at"`
 	UpdatedAt        sql.NullTime   `gorm:"column:updated_at"`
 	DeletedAt        gorm.DeletedAt `gorm:"index"`
@@ -75,4 +90,43 @@ type TicketVariant struct {
 
 func (TicketVariant) TableName() string {
 	return "ticket_variants"
+}
+
+type TicketApprovalStatus = string
+
+const (
+	PendingApproval = "pending"
+	ApproveApproval = "approve"
+	RejectApproval  = "reject"
+)
+
+type TicketApproval struct {
+	ID        int                  `gorm:"column:id;primaryKey"`
+	TicketID  int                  `gorm:"column:ticket_id"`
+	Status    TicketApprovalStatus `gorm:"column:status"`
+	CreatedAt time.Time            `gorm:"column:created_at"`
+	UpdatedAt sql.NullTime         `gorm:"column:updated_at"`
+	Ticket    *Ticket              `gorm:"foreignKey:ticket_id;references:id"`
+}
+
+func (TicketApproval) TableName() string {
+	return "ticket_approvals"
+}
+
+type TicketApprovalHistory struct {
+	ID               int                  `gorm:"column:id;primaryKey"`
+	TicketID         int                  `gorm:"column:ticket_id"`
+	TicketApprovalID int                  `gprm:"column:ticket_approval_id"`
+	FromStatus       TicketApprovalStatus `gorm:"column:from_status"`
+	ToStatus         TicketApprovalStatus `gorm:"column:to_status"`
+	Reason           string               `gorm:"column:reason"`
+	ReviewedBy       int                  `gorm:"column:reviewed_by"`
+	CreatedAt        time.Time            `gorm:"column:created_at"`
+	Ticket           *Ticket              `gorm:"foreignKey:ticket_id;references:id"`
+	TicketApproval   *TicketApproval      `gorm:"foreignKey:ticket_approval_id;references:id"`
+	User             *User                `gorm:"foreignKey:reviewed_by;references:id"`
+}
+
+func (TicketApprovalHistory) TableName() string {
+	return "ticket_approval_histories"
 }

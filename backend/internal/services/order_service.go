@@ -77,7 +77,7 @@ func (p *OrderService) CreateOrderHandler(ctx context.Context, claims *dto.Claim
 		}
 
 		newOrder := &entity.Order{
-			Status:   entity.PENDING,
+			Status:   entity.PendingOrder,
 			UserID:   claims.Sub,
 			TicketID: input.TicketID,
 		}
@@ -151,9 +151,9 @@ func (p *OrderService) CallbackOrderHandler(ctx context.Context, input *dto.Call
 		var status entity.OrderStatus
 
 		if input.TransactionStatus == "capture" || input.TransactionStatus == "settlement" {
-			status = entity.SUCCESS
+			status = entity.SuccessOrder
 		} else {
-			status = entity.FAILED
+			status = entity.FailedOrder
 		}
 
 		order.Status = status

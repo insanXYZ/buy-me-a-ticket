@@ -9,3 +9,15 @@ enum AuthRole {
   EventOrganizer
   User
 }
+
+
+enum TicketApprovalStatus {
+  pending
+  accept
+  reject
+}
+
+enum ReviewTicketApprovalStatus {
+  accept
+  reject
+}

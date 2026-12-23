@@ -65,6 +65,13 @@ type ComplexityRoot struct {
 		Success func(childComplexity int) int
 	}
 
+	ItemTicketCategoriesResponse struct {
+		CreatedAt       func(childComplexity int) int
+		ID              func(childComplexity int) int
+		Name            func(childComplexity int) int
+		NumberOfTickets func(childComplexity int) int
+	}
+
 	LoginResponse struct {
 		Message func(childComplexity int) int
 		Success func(childComplexity int) int
@@ -97,6 +104,7 @@ type ComplexityRoot struct {
 		Logout               func(childComplexity int) int
 		Refresh              func(childComplexity int) int
 		Register             func(childComplexity int, input model.RegisterInput) int
+		ReviewTicketApproval func(childComplexity int, ticketApprovalID int, input model.ReviewTicketApprovalInput) int
 		UpdateTicket         func(childComplexity int, input model.UpdateTicketInput, ticketID int) int
 		UpdateTicketCategory func(childComplexity int, input model.UpdateTicketCategoryInput, ticketCategoryID int) int
 	}
@@ -117,14 +125,15 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Me               func(childComplexity int) int
-		OrdersEo         func(childComplexity int) int
-		Ticket           func(childComplexity int, slug string) int
-		TicketCategories func(childComplexity int) int
-		TicketSearch     func(childComplexity int, search string) int
-		Tickets          func(childComplexity int) int
-		TicketsAdmin     func(childComplexity int) int
-		TicketsEo        func(childComplexity int) int
+		Me                   func(childComplexity int) int
+		OrdersEo             func(childComplexity int) int
+		Ticket               func(childComplexity int, slug string) int
+		TicketApprovalsAdmin func(childComplexity int) int
+		TicketCategories     func(childComplexity int) int
+		TicketSearch         func(childComplexity int, search string) int
+		Tickets              func(childComplexity int) int
+		TicketsAdmin         func(childComplexity int) int
+		TicketsEo            func(childComplexity int) int
 	}
 
 	RefreshTokenResponse struct {
@@ -137,12 +146,31 @@ type ComplexityRoot struct {
 		Success func(childComplexity int) int
 	}
 
+	ReviewTicketApprovalResponse struct {
+		Message func(childComplexity int) int
+		Success func(childComplexity int) int
+	}
+
 	Ticket struct {
 		ID             func(childComplexity int) int
 		Organizer      func(childComplexity int) int
 		TicketCategory func(childComplexity int) int
 		TicketDetail   func(childComplexity int) int
 		TicketVariants func(childComplexity int) int
+	}
+
+	TicketApproval struct {
+		CreatedAt func(childComplexity int) int
+		ID        func(childComplexity int) int
+		Status    func(childComplexity int) int
+		Ticket    func(childComplexity int) int
+		TicketID  func(childComplexity int) int
+	}
+
+	TicketApprovalsAdminResponse struct {
+		Data    func(childComplexity int) int
+		Message func(childComplexity int) int
+		Success func(childComplexity int) int
 	}
 
 	TicketCategoriesResponse struct {
@@ -236,6 +264,7 @@ type MutationResolver interface {
 	CreateTicketCategory(ctx context.Context, input model.CreateTicketCategoryInput) (*model.CreateTicketCategoryResponse, error)
 	UpdateTicketCategory(ctx context.Context, input model.UpdateTicketCategoryInput, ticketCategoryID int) (*model.UpdateTicketCategoryResponse, error)
 	DeleteTicketCategory(ctx context.Context, ticketCategoryID int) (*model.DeleteTicketCategoryResponse, error)
+	ReviewTicketApproval(ctx context.Context, ticketApprovalID int, input model.ReviewTicketApprovalInput) (*model.ReviewTicketApprovalResponse, error)
 }
 type QueryResolver interface {
 	Me(ctx context.Context) (*model.MeResponse, error)
@@ -246,6 +275,7 @@ type QueryResolver interface {
 	TicketsEo(ctx context.Context) (*model.TicketsEOResponse, error)
 	OrdersEo(ctx context.Context) ([]*model.Order, error)
 	TicketsAdmin(ctx context.Context) (*model.TicketsAdminResponse, error)
+	TicketApprovalsAdmin(ctx context.Context) (*model.TicketApprovalsAdminResponse, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -336,6 +366,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DeleteTicketResponse.Success(childComplexity), true
+
+	case "ItemTicketCategoriesResponse.created_at":
+		if e.ComplexityRoot.ItemTicketCategoriesResponse.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ItemTicketCategoriesResponse.CreatedAt(childComplexity), true
+	case "ItemTicketCategoriesResponse.id":
+		if e.ComplexityRoot.ItemTicketCategoriesResponse.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ItemTicketCategoriesResponse.ID(childComplexity), true
+	case "ItemTicketCategoriesResponse.name":
+		if e.ComplexityRoot.ItemTicketCategoriesResponse.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ItemTicketCategoriesResponse.Name(childComplexity), true
+	case "ItemTicketCategoriesResponse.number_of_tickets":
+		if e.ComplexityRoot.ItemTicketCategoriesResponse.NumberOfTickets == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ItemTicketCategoriesResponse.NumberOfTickets(childComplexity), true
 
 	case "LoginResponse.message":
 		if e.ComplexityRoot.LoginResponse.Message == nil {
@@ -490,6 +545,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.Register(childComplexity, args["input"].(model.RegisterInput)), true
+	case "Mutation.reviewTicketApproval":
+		if e.ComplexityRoot.Mutation.ReviewTicketApproval == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_reviewTicketApproval_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ReviewTicketApproval(childComplexity, args["ticket_approval_id"].(int), args["input"].(model.ReviewTicketApprovalInput)), true
 	case "Mutation.updateTicket":
 		if e.ComplexityRoot.Mutation.UpdateTicket == nil {
 			break
@@ -592,6 +658,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Ticket(childComplexity, args["slug"].(string)), true
+	case "Query.ticketApprovalsAdmin":
+		if e.ComplexityRoot.Query.TicketApprovalsAdmin == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.TicketApprovalsAdmin(childComplexity), true
 	case "Query.ticketCategories":
 		if e.ComplexityRoot.Query.TicketCategories == nil {
 			break
@@ -654,6 +726,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.RegisterResponse.Success(childComplexity), true
 
+	case "ReviewTicketApprovalResponse.message":
+		if e.ComplexityRoot.ReviewTicketApprovalResponse.Message == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewTicketApprovalResponse.Message(childComplexity), true
+	case "ReviewTicketApprovalResponse.success":
+		if e.ComplexityRoot.ReviewTicketApprovalResponse.Success == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewTicketApprovalResponse.Success(childComplexity), true
+
 	case "Ticket.id":
 		if e.ComplexityRoot.Ticket.ID == nil {
 			break
@@ -684,6 +769,56 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Ticket.TicketVariants(childComplexity), true
+
+	case "TicketApproval.created_at":
+		if e.ComplexityRoot.TicketApproval.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApproval.CreatedAt(childComplexity), true
+	case "TicketApproval.id":
+		if e.ComplexityRoot.TicketApproval.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApproval.ID(childComplexity), true
+	case "TicketApproval.status":
+		if e.ComplexityRoot.TicketApproval.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApproval.Status(childComplexity), true
+	case "TicketApproval.ticket":
+		if e.ComplexityRoot.TicketApproval.Ticket == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApproval.Ticket(childComplexity), true
+	case "TicketApproval.ticket_id":
+		if e.ComplexityRoot.TicketApproval.TicketID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApproval.TicketID(childComplexity), true
+
+	case "TicketApprovalsAdminResponse.data":
+		if e.ComplexityRoot.TicketApprovalsAdminResponse.Data == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApprovalsAdminResponse.Data(childComplexity), true
+	case "TicketApprovalsAdminResponse.message":
+		if e.ComplexityRoot.TicketApprovalsAdminResponse.Message == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApprovalsAdminResponse.Message(childComplexity), true
+	case "TicketApprovalsAdminResponse.success":
+		if e.ComplexityRoot.TicketApprovalsAdminResponse.Success == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TicketApprovalsAdminResponse.Success(childComplexity), true
 
 	case "TicketCategoriesResponse.data":
 		if e.ComplexityRoot.TicketCategoriesResponse.Data == nil {
@@ -956,6 +1091,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CreateTicketInput", ec.unmarshalInputCreateTicketInput),
 			graphql.NewInputUnmarshaler("LoginInput", ec.unmarshalInputLoginInput),
 			graphql.NewInputUnmarshaler("RegisterInput", ec.unmarshalInputRegisterInput),
+			graphql.NewInputUnmarshaler("ReviewTicketApprovalInput", ec.unmarshalInputReviewTicketApprovalInput),
 			graphql.NewInputUnmarshaler("TicketDetailInput", ec.unmarshalInputTicketDetailInput),
 			graphql.NewInputUnmarshaler("TicketVariantInput", ec.unmarshalInputTicketVariantInput),
 			graphql.NewInputUnmarshaler("UpdateTicketCategoryInput", ec.unmarshalInputUpdateTicketCategoryInput),
@@ -1115,6 +1251,20 @@ func (ec *executionContext) childFields_DeleteTicketResponse(ctx context.Context
 	return nil, fmt.Errorf("no field named %q was found under type DeleteTicketResponse", field.Name)
 }
 
+func (ec *executionContext) childFields_ItemTicketCategoriesResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_ItemTicketCategoriesResponse_id(ctx, field)
+	case "name":
+		return ec.fieldContext_ItemTicketCategoriesResponse_name(ctx, field)
+	case "number_of_tickets":
+		return ec.fieldContext_ItemTicketCategoriesResponse_number_of_tickets(ctx, field)
+	case "created_at":
+		return ec.fieldContext_ItemTicketCategoriesResponse_created_at(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ItemTicketCategoriesResponse", field.Name)
+}
+
 func (ec *executionContext) childFields_LoginResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "success":
@@ -1209,6 +1359,16 @@ func (ec *executionContext) childFields_RegisterResponse(ctx context.Context, fi
 	return nil, fmt.Errorf("no field named %q was found under type RegisterResponse", field.Name)
 }
 
+func (ec *executionContext) childFields_ReviewTicketApprovalResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_ReviewTicketApprovalResponse_success(ctx, field)
+	case "message":
+		return ec.fieldContext_ReviewTicketApprovalResponse_message(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewTicketApprovalResponse", field.Name)
+}
+
 func (ec *executionContext) childFields_Ticket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -1223,6 +1383,34 @@ func (ec *executionContext) childFields_Ticket(ctx context.Context, field graphq
 		return ec.fieldContext_Ticket_ticket_variants(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Ticket", field.Name)
+}
+
+func (ec *executionContext) childFields_TicketApproval(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_TicketApproval_id(ctx, field)
+	case "ticket_id":
+		return ec.fieldContext_TicketApproval_ticket_id(ctx, field)
+	case "status":
+		return ec.fieldContext_TicketApproval_status(ctx, field)
+	case "created_at":
+		return ec.fieldContext_TicketApproval_created_at(ctx, field)
+	case "ticket":
+		return ec.fieldContext_TicketApproval_ticket(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TicketApproval", field.Name)
+}
+
+func (ec *executionContext) childFields_TicketApprovalsAdminResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "success":
+		return ec.fieldContext_TicketApprovalsAdminResponse_success(ctx, field)
+	case "message":
+		return ec.fieldContext_TicketApprovalsAdminResponse_message(ctx, field)
+	case "data":
+		return ec.fieldContext_TicketApprovalsAdminResponse_data(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type TicketApprovalsAdminResponse", field.Name)
 }
 
 func (ec *executionContext) childFields_TicketCategoriesResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1598,6 +1786,28 @@ func (ec *executionContext) field_Mutation_register_args(ctx context.Context, ra
 		return nil, err
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_reviewTicketApproval_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "ticket_approval_id",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["ticket_approval_id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.ReviewTicketApprovalInput, error) {
+			return ec.unmarshalNReviewTicketApprovalInput2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -2021,6 +2231,98 @@ func (ec *executionContext) _DeleteTicketResponse_message(ctx context.Context, f
 }
 func (ec *executionContext) fieldContext_DeleteTicketResponse_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("DeleteTicketResponse", field, false, false, "String")
+}
+
+func (ec *executionContext) _ItemTicketCategoriesResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.ItemTicketCategoriesResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ItemTicketCategoriesResponse_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ItemTicketCategoriesResponse_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ItemTicketCategoriesResponse", field, false, false, "Int")
+}
+
+func (ec *executionContext) _ItemTicketCategoriesResponse_name(ctx context.Context, field graphql.CollectedField, obj *model.ItemTicketCategoriesResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ItemTicketCategoriesResponse_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ItemTicketCategoriesResponse_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ItemTicketCategoriesResponse", field, false, false, "String")
+}
+
+func (ec *executionContext) _ItemTicketCategoriesResponse_number_of_tickets(ctx context.Context, field graphql.CollectedField, obj *model.ItemTicketCategoriesResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ItemTicketCategoriesResponse_number_of_tickets(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NumberOfTickets, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ItemTicketCategoriesResponse_number_of_tickets(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ItemTicketCategoriesResponse", field, false, false, "Int")
+}
+
+func (ec *executionContext) _ItemTicketCategoriesResponse_created_at(ctx context.Context, field graphql.CollectedField, obj *model.ItemTicketCategoriesResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ItemTicketCategoriesResponse_created_at(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CreatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ItemTicketCategoriesResponse_created_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ItemTicketCategoriesResponse", field, false, false, "String")
 }
 
 func (ec *executionContext) _LoginResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.LoginResponse) (ret graphql.Marshaler) {
@@ -2866,6 +3168,68 @@ func (ec *executionContext) fieldContext_Mutation_deleteTicketCategory(ctx conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_reviewTicketApproval(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_reviewTicketApproval(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().ReviewTicketApproval(ctx, fc.Args["ticket_approval_id"].(int), fc.Args["input"].(model.ReviewTicketApprovalInput))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNAuthRole2ᚕbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐAuthRoleᚄ(ctx, []any{"SuperAdmin"})
+				if err != nil {
+					var zeroVal *model.ReviewTicketApprovalResponse
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.ReviewTicketApprovalResponse
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ReviewTicketApprovalResponse) graphql.Marshaler {
+			return ec.marshalOReviewTicketApprovalResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalResponse(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_reviewTicketApproval(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ReviewTicketApprovalResponse(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_reviewTicketApproval_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Order_id(ctx context.Context, field graphql.CollectedField, obj *model.Order) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3443,6 +3807,56 @@ func (ec *executionContext) fieldContext_Query_ticketsAdmin(_ context.Context, f
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_ticketApprovalsAdmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_ticketApprovalsAdmin(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().TicketApprovalsAdmin(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNAuthRole2ᚕbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐAuthRoleᚄ(ctx, []any{"SuperAdmin"})
+				if err != nil {
+					var zeroVal *model.TicketApprovalsAdminResponse
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.TicketApprovalsAdminResponse
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.TicketApprovalsAdminResponse) graphql.Marshaler {
+			return ec.marshalOTicketApprovalsAdminResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalsAdminResponse(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Query_ticketApprovalsAdmin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TicketApprovalsAdminResponse(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3611,6 +4025,52 @@ func (ec *executionContext) fieldContext_RegisterResponse_message(_ context.Cont
 	return graphql.NewScalarFieldContext("RegisterResponse", field, false, false, "String")
 }
 
+func (ec *executionContext) _ReviewTicketApprovalResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.ReviewTicketApprovalResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReviewTicketApprovalResponse_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReviewTicketApprovalResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReviewTicketApprovalResponse", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _ReviewTicketApprovalResponse_message(ctx context.Context, field graphql.CollectedField, obj *model.ReviewTicketApprovalResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ReviewTicketApprovalResponse_message(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Message, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ReviewTicketApprovalResponse_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ReviewTicketApprovalResponse", field, false, false, "String")
+}
+
 func (ec *executionContext) _Ticket_id(ctx context.Context, field graphql.CollectedField, obj *model.Ticket) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3679,10 +4139,10 @@ func (ec *executionContext) _Ticket_organizer(ctx context.Context, field graphql
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *model.User) graphql.Marshaler {
-			return ec.marshalOUser2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
+			return ec.marshalNUser2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
 		},
 		true,
-		false,
+		true,
 	)
 }
 func (ec *executionContext) fieldContext_Ticket_organizer(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -3762,6 +4222,208 @@ func (ec *executionContext) fieldContext_Ticket_ticket_variants(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _TicketApproval_id(ctx context.Context, field graphql.CollectedField, obj *model.TicketApproval) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApproval_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApproval_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApproval", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TicketApproval_ticket_id(ctx context.Context, field graphql.CollectedField, obj *model.TicketApproval) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApproval_ticket_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TicketID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApproval_ticket_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApproval", field, false, false, "Int")
+}
+
+func (ec *executionContext) _TicketApproval_status(ctx context.Context, field graphql.CollectedField, obj *model.TicketApproval) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApproval_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.TicketApprovalStatus) graphql.Marshaler {
+			return ec.marshalNTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApproval_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApproval", field, false, false, "TicketApprovalStatus")
+}
+
+func (ec *executionContext) _TicketApproval_created_at(ctx context.Context, field graphql.CollectedField, obj *model.TicketApproval) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApproval_created_at(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CreatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApproval_created_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApproval", field, false, false, "Time")
+}
+
+func (ec *executionContext) _TicketApproval_ticket(ctx context.Context, field graphql.CollectedField, obj *model.TicketApproval) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApproval_ticket(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ticket, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Ticket) graphql.Marshaler {
+			return ec.marshalNTicket2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicket(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApproval_ticket(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TicketApproval",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Ticket(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _TicketApprovalsAdminResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.TicketApprovalsAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApprovalsAdminResponse_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApprovalsAdminResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApprovalsAdminResponse", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _TicketApprovalsAdminResponse_message(ctx context.Context, field graphql.CollectedField, obj *model.TicketApprovalsAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApprovalsAdminResponse_message(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Message, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApprovalsAdminResponse_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TicketApprovalsAdminResponse", field, false, false, "String")
+}
+
+func (ec *executionContext) _TicketApprovalsAdminResponse_data(ctx context.Context, field graphql.CollectedField, obj *model.TicketApprovalsAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TicketApprovalsAdminResponse_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.TicketApproval) graphql.Marshaler {
+			return ec.marshalNTicketApproval2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TicketApprovalsAdminResponse_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "TicketApprovalsAdminResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_TicketApproval(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TicketCategoriesResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.TicketCategoriesResponse) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3820,8 +4482,8 @@ func (ec *executionContext) _TicketCategoriesResponse_data(ctx context.Context, 
 			return obj.Data, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v []*model.TicketCategory) graphql.Marshaler {
-			return ec.marshalNTicketCategory2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketCategoryᚄ(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.ItemTicketCategoriesResponse) graphql.Marshaler {
+			return ec.marshalNItemTicketCategoriesResponse2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐItemTicketCategoriesResponseᚄ(ctx, selections, v)
 		},
 		true,
 		true,
@@ -3834,7 +4496,7 @@ func (ec *executionContext) fieldContext_TicketCategoriesResponse_data(_ context
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TicketCategory(ctx, field)
+			return ec.childFields_ItemTicketCategoriesResponse(ctx, field)
 		},
 	}
 	return fc, nil
@@ -6089,6 +6751,55 @@ func UnmarshalRegisterInput(ctx context.Context, raw any) (model.RegisterInput, 
 	return out, err
 }
 
+func (ec *executionContext) unmarshalInputReviewTicketApprovalInput(ctx context.Context, obj any) (model.ReviewTicketApprovalInput, error) {
+	var it model.ReviewTicketApprovalInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"status", "reason"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "status":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+			data, err := ec.unmarshalNReviewTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalStatus(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Status = data
+		case "reason":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("reason"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Reason = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalReviewTicketApprovalInput unmarshals raw into the ReviewTicketApprovalInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalReviewTicketApprovalInput(ctx context.Context, raw any) (model.ReviewTicketApprovalInput, error) {
+	var out model.ReviewTicketApprovalInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ReviewTicketApprovalInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputTicketDetailInput(ctx context.Context, obj any) (model.TicketDetailInput, error) {
 	var it model.TicketDetailInput
 	if obj == nil {
@@ -6635,6 +7346,54 @@ func (ec *executionContext) _DeleteTicketResponse(ctx context.Context, sel ast.S
 	return out
 }
 
+var itemTicketCategoriesResponseImplementors = []string{"ItemTicketCategoriesResponse"}
+
+func (ec *executionContext) _ItemTicketCategoriesResponse(ctx context.Context, sel ast.SelectionSet, obj *model.ItemTicketCategoriesResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, itemTicketCategoriesResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ItemTicketCategoriesResponse")
+		case "id":
+			out.Values[i] = ec._ItemTicketCategoriesResponse_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ItemTicketCategoriesResponse_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "number_of_tickets":
+			out.Values[i] = ec._ItemTicketCategoriesResponse_number_of_tickets(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "created_at":
+			out.Values[i] = ec._ItemTicketCategoriesResponse_created_at(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var loginResponseImplementors = []string{"LoginResponse"}
 
 func (ec *executionContext) _LoginResponse(ctx context.Context, sel ast.SelectionSet, obj *model.LoginResponse) graphql.Marshaler {
@@ -6893,6 +7652,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "reviewTicketApproval":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_reviewTicketApproval(ctx, field)
+			})
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -7078,6 +7844,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_ticketsAdmin(ctx, field)
 				})
+		case "ticketApprovalsAdmin":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_ticketApprovalsAdmin(ctx, field)
+				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -7185,6 +7957,44 @@ func (ec *executionContext) _RegisterResponse(ctx context.Context, sel ast.Selec
 	return out
 }
 
+var reviewTicketApprovalResponseImplementors = []string{"ReviewTicketApprovalResponse"}
+
+func (ec *executionContext) _ReviewTicketApprovalResponse(ctx context.Context, sel ast.SelectionSet, obj *model.ReviewTicketApprovalResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, reviewTicketApprovalResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ReviewTicketApprovalResponse")
+		case "success":
+			out.Values[i] = ec._ReviewTicketApprovalResponse_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "message":
+			out.Values[i] = ec._ReviewTicketApprovalResponse_message(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var ticketImplementors = []string{"Ticket"}
 
 func (ec *executionContext) _Ticket(ctx context.Context, sel ast.SelectionSet, obj *model.Ticket) graphql.Marshaler {
@@ -7208,7 +8018,7 @@ func (ec *executionContext) _Ticket(ctx context.Context, sel ast.SelectionSet, o
 			}
 		case "organizer":
 			out.Values[i] = ec._Ticket_organizer(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
+			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "ticket_detail":
@@ -7218,6 +8028,102 @@ func (ec *executionContext) _Ticket(ctx context.Context, sel ast.SelectionSet, o
 			}
 		case "ticket_variants":
 			out.Values[i] = ec._Ticket_ticket_variants(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var ticketApprovalImplementors = []string{"TicketApproval"}
+
+func (ec *executionContext) _TicketApproval(ctx context.Context, sel ast.SelectionSet, obj *model.TicketApproval) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, ticketApprovalImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TicketApproval")
+		case "id":
+			out.Values[i] = ec._TicketApproval_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ticket_id":
+			out.Values[i] = ec._TicketApproval_ticket_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "status":
+			out.Values[i] = ec._TicketApproval_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "created_at":
+			out.Values[i] = ec._TicketApproval_created_at(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ticket":
+			out.Values[i] = ec._TicketApproval_ticket(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var ticketApprovalsAdminResponseImplementors = []string{"TicketApprovalsAdminResponse"}
+
+func (ec *executionContext) _TicketApprovalsAdminResponse(ctx context.Context, sel ast.SelectionSet, obj *model.TicketApprovalsAdminResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, ticketApprovalsAdminResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TicketApprovalsAdminResponse")
+		case "success":
+			out.Values[i] = ec._TicketApprovalsAdminResponse_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "message":
+			out.Values[i] = ec._TicketApprovalsAdminResponse_message(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._TicketApprovalsAdminResponse_data(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -8196,6 +9102,30 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	return res
 }
 
+func (ec *executionContext) marshalNItemTicketCategoriesResponse2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐItemTicketCategoriesResponseᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.ItemTicketCategoriesResponse) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNItemTicketCategoriesResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐItemTicketCategoriesResponse(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNItemTicketCategoriesResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐItemTicketCategoriesResponse(ctx context.Context, sel ast.SelectionSet, v *model.ItemTicketCategoriesResponse) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "ItemTicketCategoriesResponse!")
+		return graphql.Null
+	}
+	return ec._ItemTicketCategoriesResponse(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNLoginInput2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐLoginInput(ctx context.Context, v any) (model.LoginInput, error) {
 	res, err := ec.unmarshalInputLoginInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -8253,6 +9183,21 @@ func (ec *executionContext) unmarshalNRegisterRole2buymeaticketᚑbackendᚋinte
 }
 
 func (ec *executionContext) marshalNRegisterRole2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐRegisterRole(ctx context.Context, sel ast.SelectionSet, v model.RegisterRole) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNReviewTicketApprovalInput2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalInput(ctx context.Context, v any) (model.ReviewTicketApprovalInput, error) {
+	res, err := ec.unmarshalInputReviewTicketApprovalInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNReviewTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalStatus(ctx context.Context, v any) (model.ReviewTicketApprovalStatus, error) {
+	var res model.ReviewTicketApprovalStatus
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNReviewTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalStatus(ctx context.Context, sel ast.SelectionSet, v model.ReviewTicketApprovalStatus) graphql.Marshaler {
 	return v
 }
 
@@ -8323,11 +9268,11 @@ func (ec *executionContext) marshalNTicket2ᚖbuymeaticketᚑbackendᚋinternal�
 	return ec._Ticket(ctx, sel, v)
 }
 
-func (ec *executionContext) marshalNTicketCategory2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketCategoryᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.TicketCategory) graphql.Marshaler {
+func (ec *executionContext) marshalNTicketApproval2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.TicketApproval) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNTicketCategory2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketCategory(ctx, sel, v[i])
+		return ec.marshalNTicketApproval2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApproval(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {
@@ -8337,6 +9282,24 @@ func (ec *executionContext) marshalNTicketCategory2ᚕᚖbuymeaticketᚑbackend�
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalNTicketApproval2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApproval(ctx context.Context, sel ast.SelectionSet, v *model.TicketApproval) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "TicketApproval!")
+		return graphql.Null
+	}
+	return ec._TicketApproval(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalStatus(ctx context.Context, v any) (model.TicketApprovalStatus, error) {
+	var res model.TicketApprovalStatus
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTicketApprovalStatus2buymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalStatus(ctx context.Context, sel ast.SelectionSet, v model.TicketApprovalStatus) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalNTicketCategory2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketCategory(ctx context.Context, sel ast.SelectionSet, v *model.TicketCategory) graphql.Marshaler {
@@ -8444,6 +9407,14 @@ func (ec *executionContext) unmarshalNUpdateTicketVariantInput2ᚕᚖbuymeaticke
 func (ec *executionContext) unmarshalNUpdateTicketVariantInput2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐUpdateTicketVariantInput(ctx context.Context, v any) (*model.UpdateTicketVariantInput, error) {
 	res, err := ec.unmarshalInputUpdateTicketVariantInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNUser2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "User!")
+		return graphql.Null
+	}
+	return ec._User(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {
@@ -8706,6 +9677,13 @@ func (ec *executionContext) marshalORegisterResponse2ᚖbuymeaticketᚑbackend�
 	return ec._RegisterResponse(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalOReviewTicketApprovalResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐReviewTicketApprovalResponse(ctx context.Context, sel ast.SelectionSet, v *model.ReviewTicketApprovalResponse) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._ReviewTicketApprovalResponse(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalOString2ᚖstring(ctx context.Context, v any) (*string, error) {
 	if v == nil {
 		return nil, nil
@@ -8729,6 +9707,13 @@ func (ec *executionContext) marshalOTicket2ᚖbuymeaticketᚑbackendᚋinternal�
 		return graphql.Null
 	}
 	return ec._Ticket(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOTicketApprovalsAdminResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketApprovalsAdminResponse(ctx context.Context, sel ast.SelectionSet, v *model.TicketApprovalsAdminResponse) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._TicketApprovalsAdminResponse(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOTicketCategoriesResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐTicketCategoriesResponse(ctx context.Context, sel ast.SelectionSet, v *model.TicketCategoriesResponse) graphql.Marshaler {

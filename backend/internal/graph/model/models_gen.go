@@ -52,6 +52,13 @@ type DeleteTicketResponse struct {
 	Message string `json:"message"`
 }
 
+type ItemTicketCategoriesResponse struct {
+	ID              int    `json:"id"`
+	Name            string `json:"name"`
+	NumberOfTickets int    `json:"number_of_tickets"`
+	CreatedAt       string `json:"created_at"`
+}
+
 type LoginInput struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,gte=8"`
@@ -79,7 +86,8 @@ type MidtransSnapResponse struct {
 	RedirectURL string `json:"redirect_url"`
 }
 
-type Mutation struct{}
+type Mutation struct {
+}
 
 type Order struct {
 	ID          int          `json:"id"`
@@ -96,7 +104,8 @@ type OrderDetail struct {
 	TicketVariant *TicketVariant `json:"ticket_variant"`
 }
 
-type Query struct{}
+type Query struct {
+}
 
 type RefreshTokenResponse struct {
 	Success bool   `json:"success"`
@@ -115,18 +124,42 @@ type RegisterResponse struct {
 	Message string `json:"message"`
 }
 
+type ReviewTicketApprovalInput struct {
+	Status ReviewTicketApprovalStatus `json:"status"`
+	Reason *string                    `json:"reason,omitempty"`
+}
+
+type ReviewTicketApprovalResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}
+
 type Ticket struct {
 	ID             int              `json:"id"`
 	TicketCategory *TicketCategory  `json:"ticket_category"`
-	Organizer      *User            `json:"organizer,omitempty"`
+	Organizer      *User            `json:"organizer"`
 	TicketDetail   *TicketDetail    `json:"ticket_detail"`
 	TicketVariants []*TicketVariant `json:"ticket_variants"`
 }
 
-type TicketCategoriesResponse struct {
+type TicketApproval struct {
+	ID        int                  `json:"id"`
+	TicketID  int                  `json:"ticket_id"`
+	Status    TicketApprovalStatus `json:"status"`
+	CreatedAt time.Time            `json:"created_at"`
+	Ticket    *Ticket              `json:"ticket"`
+}
+
+type TicketApprovalsAdminResponse struct {
 	Success bool              `json:"success"`
 	Message string            `json:"message"`
-	Data    []*TicketCategory `json:"data"`
+	Data    []*TicketApproval `json:"data"`
+}
+
+type TicketCategoriesResponse struct {
+	Success bool                            `json:"success"`
+	Message string                          `json:"message"`
+	Data    []*ItemTicketCategoriesResponse `json:"data"`
 }
 
 type TicketCategory struct {
@@ -345,6 +378,118 @@ func (e *RegisterRole) UnmarshalJSON(b []byte) error {
 }
 
 func (e RegisterRole) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ReviewTicketApprovalStatus string
+
+const (
+	ReviewTicketApprovalStatusAccept ReviewTicketApprovalStatus = "accept"
+	ReviewTicketApprovalStatusReject ReviewTicketApprovalStatus = "reject"
+)
+
+var AllReviewTicketApprovalStatus = []ReviewTicketApprovalStatus{
+	ReviewTicketApprovalStatusAccept,
+	ReviewTicketApprovalStatusReject,
+}
+
+func (e ReviewTicketApprovalStatus) IsValid() bool {
+	switch e {
+	case ReviewTicketApprovalStatusAccept, ReviewTicketApprovalStatusReject:
+		return true
+	}
+	return false
+}
+
+func (e ReviewTicketApprovalStatus) String() string {
+	return string(e)
+}
+
+func (e *ReviewTicketApprovalStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ReviewTicketApprovalStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ReviewTicketApprovalStatus", str)
+	}
+	return nil
+}
+
+func (e ReviewTicketApprovalStatus) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ReviewTicketApprovalStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ReviewTicketApprovalStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type TicketApprovalStatus string
+
+const (
+	TicketApprovalStatusPending TicketApprovalStatus = "pending"
+	TicketApprovalStatusAccept  TicketApprovalStatus = "accept"
+	TicketApprovalStatusReject  TicketApprovalStatus = "reject"
+)
+
+var AllTicketApprovalStatus = []TicketApprovalStatus{
+	TicketApprovalStatusPending,
+	TicketApprovalStatusAccept,
+	TicketApprovalStatusReject,
+}
+
+func (e TicketApprovalStatus) IsValid() bool {
+	switch e {
+	case TicketApprovalStatusPending, TicketApprovalStatusAccept, TicketApprovalStatusReject:
+		return true
+	}
+	return false
+}
+
+func (e TicketApprovalStatus) String() string {
+	return string(e)
+}
+
+func (e *TicketApprovalStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = TicketApprovalStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid TicketApprovalStatus", str)
+	}
+	return nil
+}
+
+func (e TicketApprovalStatus) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *TicketApprovalStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e TicketApprovalStatus) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

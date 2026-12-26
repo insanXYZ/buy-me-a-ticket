@@ -27,10 +27,10 @@ func (TicketCategory) TableName() string {
 type TicketStatus = string
 
 const (
-	PendingTicket  TicketStatus = "pending"
-	AcceptTicket   TicketStatus = "accept"
-	RejectTicket   TicketStatus = "reject"
-	TakeDownTicket TicketStatus = "take-down"
+	PendingTicket  TicketStatus = "PENDING"
+	AcceptTicket   TicketStatus = "ACCEPT"
+	RejectTicket   TicketStatus = "REJECT"
+	TakeDownTicket TicketStatus = "TAKEDOWN"
 )
 
 type Ticket struct {
@@ -95,9 +95,9 @@ func (TicketVariant) TableName() string {
 type TicketApprovalStatus = string
 
 const (
-	PendingApproval = "pending"
-	ApproveApproval = "approve"
-	RejectApproval  = "reject"
+	PendingApproval = "PENDING"
+	ApproveApproval = "APPROVE"
+	RejectApproval  = "REJECT"
 )
 
 type TicketApproval struct {

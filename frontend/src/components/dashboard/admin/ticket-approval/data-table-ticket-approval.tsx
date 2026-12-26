@@ -13,6 +13,7 @@ const columns = columnHelper.columns([
     header: "Event Organizer"
   }),
   columnHelper.accessor("ticket.ticket_detail.title", {
+    id: "ticket_title",
     header: "Nama Tiket"
   }),
   columnHelper.accessor("ticket.ticket_category.name", {
@@ -76,6 +77,6 @@ export default function DataTableTicketApproval() {
   // const { loading, data } = useQuery(GRAPH_QUERY_TICKET_APPROVALS_ADMIN)
 
   return (
-    <DataTable columns={columns} loading={false} searchKey="ticket.ticket_detail.title" searchPlaceholder="Cari tiket..." data={sampleData} />
+    <DataTable columns={columns} loading={false} searchKey="ticket_title" searchPlaceholder="Cari tiket..." data={sampleData} />
   )
 }

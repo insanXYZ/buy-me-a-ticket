@@ -31,3 +31,10 @@ func (o *OrderRepository) FindOrdersEo(ctx context.Context, userID int) ([]entit
 
 	return dst, err
 }
+
+func (o *OrderRepository) FindOrdersAdmin(ctx context.Context) ([]entity.Order, error) {
+	dst := []entity.Order{}
+	err := o.db.WithContext(ctx).Preload("User").Preload("Ticket").Preload("OrderDetail.TicketVariant").Find(&dst).Error
+
+	return dst, err
+}

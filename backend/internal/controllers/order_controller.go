@@ -24,25 +24,25 @@ func NewOrderController(orderService *services.OrderService) *OrderController {
 	}
 }
 
-func (p *OrderController) CreateOrder(ctx context.Context, input model.CreateOrderInput) (*model.CreateOrderResponse, error) {
+func (o *OrderController) CreateOrder(ctx context.Context, input model.CreateOrderInput) (*model.CreateOrderResponse, error) {
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return &model.CreateOrderResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
-	snapResp, err := p.orderService.CreateOrderHandler(ctx, claims, &input)
+	snapResp, err := o.orderService.CreateOrderHandler(ctx, claims, &input)
 	if err != nil {
 		return &model.CreateOrderResponse{
-			Status:  false,
+			Success: false,
 			Message: err.Error(),
 		}, nil
 	}
 
 	return &model.CreateOrderResponse{
-		Status:  true,
+		Success: true,
 		Message: message.SuccessCreateOrder,
 		Data: &model.MidtransSnapResponse{
 			Token:       snapResp.Token,
@@ -51,7 +51,7 @@ func (p *OrderController) CreateOrder(ctx context.Context, input model.CreateOrd
 	}, nil
 }
 
-func (p *OrderController) CallbackOrder(c *echo.Context) error {
+func (o *OrderController) CallbackOrder(c *echo.Context) error {
 	body := new(dto.CallbackSnapRequest)
 
 	err := c.Bind(body)
@@ -59,7 +59,7 @@ func (p *OrderController) CallbackOrder(c *echo.Context) error {
 		return err
 	}
 
-	err = p.orderService.CallbackOrderHandler(c.Request().Context(), body)
+	err = o.orderService.CallbackOrderHandler(c.Request().Context(), body)
 	if err != nil {
 		return err
 	}
@@ -67,13 +67,13 @@ func (p *OrderController) CallbackOrder(c *echo.Context) error {
 	return c.NoContent(http.StatusOK)
 }
 
-func (p *OrderController) OrdersEo(ctx context.Context) ([]*model.Order, error) {
+func (o *OrderController) OrdersEo(ctx context.Context) ([]*model.Order, error) {
 	claims, err := utils.Graph.GetUserCtx(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	orders, err := p.orderService.OrdersEoHandler(ctx, claims)
+	orders, err := o.orderService.OrdersEoHandler(ctx, claims)
 	if err != nil {
 		return nil, err
 	}
@@ -85,4 +85,22 @@ func (p *OrderController) OrdersEo(ctx context.Context) ([]*model.Order, error) 
 	}
 
 	return resOrders, nil
+}
+
+func (o *OrderController) OrdersAdmin(ctx context.Context) (*model.OrdersAdminResponse, error) {
+	orders, err := o.orderService.OrdersAdminHandler(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resOrders := make([]*model.Order, len(orders))
+	for i, order := range orders {
+		resOrders[i] = converter.OrderEntityToGraphModel(&order)
+	}
+
+	return &model.OrdersAdminResponse{
+		Data:    resOrders,
+		Message: message.SuccessRetrieveOrders,
+		Success: true,
+	}, nil
 }

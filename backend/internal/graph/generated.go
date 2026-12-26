@@ -42,7 +42,7 @@ type ComplexityRoot struct {
 	CreateOrderResponse struct {
 		Data    func(childComplexity int) int
 		Message func(childComplexity int) int
-		Status  func(childComplexity int) int
+		Success func(childComplexity int) int
 	}
 
 	CreateTicketCategoryResponse struct {
@@ -114,6 +114,7 @@ type ComplexityRoot struct {
 		ID          func(childComplexity int) int
 		OrderDetail func(childComplexity int) int
 		Status      func(childComplexity int) int
+		User        func(childComplexity int) int
 	}
 
 	OrderDetail struct {
@@ -124,8 +125,15 @@ type ComplexityRoot struct {
 		Total         func(childComplexity int) int
 	}
 
+	OrdersAdminResponse struct {
+		Data    func(childComplexity int) int
+		Message func(childComplexity int) int
+		Success func(childComplexity int) int
+	}
+
 	Query struct {
 		Me                   func(childComplexity int) int
+		OrdersAdmin          func(childComplexity int) int
 		OrdersEo             func(childComplexity int) int
 		Ticket               func(childComplexity int, slug string) int
 		TicketApprovalsAdmin func(childComplexity int) int
@@ -276,6 +284,7 @@ type QueryResolver interface {
 	OrdersEo(ctx context.Context) ([]*model.Order, error)
 	TicketsAdmin(ctx context.Context) (*model.TicketsAdminResponse, error)
 	TicketApprovalsAdmin(ctx context.Context) (*model.TicketApprovalsAdminResponse, error)
+	OrdersAdmin(ctx context.Context) (*model.OrdersAdminResponse, error)
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -308,12 +317,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CreateOrderResponse.Message(childComplexity), true
-	case "CreateOrderResponse.status":
-		if e.ComplexityRoot.CreateOrderResponse.Status == nil {
+	case "CreateOrderResponse.success":
+		if e.ComplexityRoot.CreateOrderResponse.Success == nil {
 			break
 		}
 
-		return e.ComplexityRoot.CreateOrderResponse.Status(childComplexity), true
+		return e.ComplexityRoot.CreateOrderResponse.Success(childComplexity), true
 
 	case "CreateTicketCategoryResponse.message":
 		if e.ComplexityRoot.CreateTicketCategoryResponse.Message == nil {
@@ -603,6 +612,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Order.Status(childComplexity), true
+	case "Order.user":
+		if e.ComplexityRoot.Order.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.User(childComplexity), true
 
 	case "OrderDetail.id":
 		if e.ComplexityRoot.OrderDetail.ID == nil {
@@ -635,12 +650,37 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.OrderDetail.Total(childComplexity), true
 
+	case "OrdersAdminResponse.data":
+		if e.ComplexityRoot.OrdersAdminResponse.Data == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrdersAdminResponse.Data(childComplexity), true
+	case "OrdersAdminResponse.message":
+		if e.ComplexityRoot.OrdersAdminResponse.Message == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrdersAdminResponse.Message(childComplexity), true
+	case "OrdersAdminResponse.success":
+		if e.ComplexityRoot.OrdersAdminResponse.Success == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrdersAdminResponse.Success(childComplexity), true
+
 	case "Query.me":
 		if e.ComplexityRoot.Query.Me == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Query.Me(childComplexity), true
+	case "Query.ordersAdmin":
+		if e.ComplexityRoot.Query.OrdersAdmin == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.OrdersAdmin(childComplexity), true
 	case "Query.ordersEO":
 		if e.ComplexityRoot.Query.OrdersEo == nil {
 			break
@@ -1201,8 +1241,8 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
 func (ec *executionContext) childFields_CreateOrderResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "status":
-		return ec.fieldContext_CreateOrderResponse_status(ctx, field)
+	case "success":
+		return ec.fieldContext_CreateOrderResponse_success(ctx, field)
 	case "message":
 		return ec.fieldContext_CreateOrderResponse_message(ctx, field)
 	case "data":
@@ -1317,6 +1357,8 @@ func (ec *executionContext) childFields_Order(ctx context.Context, field graphql
 		return ec.fieldContext_Order_status(ctx, field)
 	case "created_at":
 		return ec.fieldContext_Order_created_at(ctx, field)
+	case "user":
+		return ec.fieldContext_Order_user(ctx, field)
 	case "order_detail":
 		return ec.fieldContext_Order_order_detail(ctx, field)
 	}
@@ -1337,6 +1379,18 @@ func (ec *executionContext) childFields_OrderDetail(ctx context.Context, field g
 		return ec.fieldContext_OrderDetail_ticket_variant(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type OrderDetail", field.Name)
+}
+
+func (ec *executionContext) childFields_OrdersAdminResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "message":
+		return ec.fieldContext_OrdersAdminResponse_message(ctx, field)
+	case "success":
+		return ec.fieldContext_OrdersAdminResponse_success(ctx, field)
+	case "data":
+		return ec.fieldContext_OrdersAdminResponse_data(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OrdersAdminResponse", field.Name)
 }
 
 func (ec *executionContext) childFields_RefreshTokenResponse(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1971,16 +2025,16 @@ func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, r
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) _CreateOrderResponse_status(ctx context.Context, field graphql.CollectedField, obj *model.CreateOrderResponse) (ret graphql.Marshaler) {
+func (ec *executionContext) _CreateOrderResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.CreateOrderResponse) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_CreateOrderResponse_status(ctx, field)
+			return ec.fieldContext_CreateOrderResponse_success(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Status, nil
+			return obj.Success, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
@@ -1990,7 +2044,7 @@ func (ec *executionContext) _CreateOrderResponse_status(ctx context.Context, fie
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_CreateOrderResponse_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_CreateOrderResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CreateOrderResponse", field, false, false, "Boolean")
 }
 
@@ -3242,15 +3296,15 @@ func (ec *executionContext) _Order_id(ctx context.Context, field graphql.Collect
 			return obj.ID, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalNInt2int(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
 func (ec *executionContext) fieldContext_Order_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Order", field, false, false, "Int")
+	return graphql.NewScalarFieldContext("Order", field, false, false, "String")
 }
 
 func (ec *executionContext) _Order_status(ctx context.Context, field graphql.CollectedField, obj *model.Order) (ret graphql.Marshaler) {
@@ -3297,6 +3351,38 @@ func (ec *executionContext) _Order_created_at(ctx context.Context, field graphql
 }
 func (ec *executionContext) fieldContext_Order_created_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Order", field, false, false, "Time")
+}
+
+func (ec *executionContext) _Order_user(ctx context.Context, field graphql.CollectedField, obj *model.Order) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Order_user(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.User, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.User) graphql.Marshaler {
+			return ec.marshalNUser2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐUser(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Order_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Order",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_User(ctx, field)
+		},
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Order_order_detail(ctx context.Context, field graphql.CollectedField, obj *model.Order) (ret graphql.Marshaler) {
@@ -3450,6 +3536,84 @@ func (ec *executionContext) fieldContext_OrderDetail_ticket_variant(_ context.Co
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_TicketVariant(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _OrdersAdminResponse_message(ctx context.Context, field graphql.CollectedField, obj *model.OrdersAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_OrdersAdminResponse_message(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Message, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_OrdersAdminResponse_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("OrdersAdminResponse", field, false, false, "String")
+}
+
+func (ec *executionContext) _OrdersAdminResponse_success(ctx context.Context, field graphql.CollectedField, obj *model.OrdersAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_OrdersAdminResponse_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_OrdersAdminResponse_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("OrdersAdminResponse", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _OrdersAdminResponse_data(ctx context.Context, field graphql.CollectedField, obj *model.OrdersAdminResponse) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_OrdersAdminResponse_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Order) graphql.Marshaler {
+			return ec.marshalNOrder2ᚕᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐOrderᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_OrdersAdminResponse_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "OrdersAdminResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Order(ctx, field)
 		},
 	}
 	return fc, nil
@@ -3852,6 +4016,56 @@ func (ec *executionContext) fieldContext_Query_ticketApprovalsAdmin(_ context.Co
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_TicketApprovalsAdminResponse(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_ordersAdmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_ordersAdmin(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().OrdersAdmin(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNAuthRole2ᚕbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐAuthRoleᚄ(ctx, []any{"SuperAdmin"})
+				if err != nil {
+					var zeroVal *model.OrdersAdminResponse
+					return zeroVal, err
+				}
+				if ec.Directives.Auth == nil {
+					var zeroVal *model.OrdersAdminResponse
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.Directives.Auth(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.OrdersAdminResponse) graphql.Marshaler {
+			return ec.marshalOOrdersAdminResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐOrdersAdminResponse(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Query_ordersAdmin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_OrdersAdminResponse(ctx, field)
 		},
 	}
 	return fc, nil
@@ -6909,7 +7123,7 @@ func (ec *executionContext) unmarshalInputTicketVariantInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "price", "perks", "quota", "active"}
+	fieldsInOrder := [...]string{"name", "price", "perks", "quota"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -6944,13 +7158,6 @@ func (ec *executionContext) unmarshalInputTicketVariantInput(ctx context.Context
 				return it, err
 			}
 			it.Quota = data
-		case "active":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("active"))
-			data, err := ec.unmarshalNBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Active = data
 		}
 	}
 	return it, nil
@@ -7162,8 +7369,8 @@ func (ec *executionContext) _CreateOrderResponse(ctx context.Context, sel ast.Se
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("CreateOrderResponse")
-		case "status":
-			out.Values[i] = ec._CreateOrderResponse_status(ctx, field, obj)
+		case "success":
+			out.Values[i] = ec._CreateOrderResponse_success(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -7702,6 +7909,11 @@ func (ec *executionContext) _Order(ctx context.Context, sel ast.SelectionSet, ob
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "user":
+			out.Values[i] = ec._Order_user(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "order_detail":
 			out.Values[i] = ec._Order_order_detail(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -7757,6 +7969,49 @@ func (ec *executionContext) _OrderDetail(ctx context.Context, sel ast.SelectionS
 			}
 		case "ticket_variant":
 			out.Values[i] = ec._OrderDetail_ticket_variant(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var ordersAdminResponseImplementors = []string{"OrdersAdminResponse"}
+
+func (ec *executionContext) _OrdersAdminResponse(ctx context.Context, sel ast.SelectionSet, obj *model.OrdersAdminResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, ordersAdminResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("OrdersAdminResponse")
+		case "message":
+			out.Values[i] = ec._OrdersAdminResponse_message(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "success":
+			out.Values[i] = ec._OrdersAdminResponse_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._OrdersAdminResponse_data(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -7849,6 +8104,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, false,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_ticketApprovalsAdmin(ctx, field)
+				})
+		case "ordersAdmin":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_ordersAdmin(ctx, field)
 				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
@@ -9661,6 +9922,13 @@ func (ec *executionContext) marshalOMeResponse2ᚖbuymeaticketᚑbackendᚋinter
 		return graphql.Null
 	}
 	return ec._MeResponse(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOOrdersAdminResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐOrdersAdminResponse(ctx context.Context, sel ast.SelectionSet, v *model.OrdersAdminResponse) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._OrdersAdminResponse(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalORefreshTokenResponse2ᚖbuymeaticketᚑbackendᚋinternalᚋgraphᚋmodelᚐRefreshTokenResponse(ctx context.Context, sel ast.SelectionSet, v *model.RefreshTokenResponse) graphql.Marshaler {

@@ -11,10 +11,11 @@ const (
 	PendingOrder OrderStatus = "PENDING"
 	FailedOrder  OrderStatus = "FAILED"
 	SuccessOrder OrderStatus = "SUCCESS"
+	RefundOrder  OrderStatus = "REFUND"
 )
 
 type Order struct {
-	ID        int          `gorm:"primaryKey"`
+	ID        string       `gorm:"primaryKey"`
 	UserID    int          `gorm:"column:user_id"`
 	TicketID  int          `gorm:"column:ticket_id"`
 	Status    OrderStatus  `gorm:"column:status"`
@@ -33,7 +34,7 @@ func (Order) TableName() string {
 type OrderDetail struct {
 	ID              int          `gorm:"primaryKey"`
 	TicketVariantID int          `gorm:"column:ticket_variant_id"`
-	OrderID         int          `gorm:"column:Order_id"`
+	OrderID         string       `gorm:"column:Order_id"`
 	Quantity        int          `gorm:"column:quantity"`
 	Price           int          `gorm:"column:price"`
 	Total           int          `gorm:"column:total"`
@@ -46,4 +47,28 @@ type OrderDetail struct {
 
 func (OrderDetail) TableName() string {
 	return "order_details"
+}
+
+type OrderRefundStatus = string
+
+const (
+	PendingOrderRefund = "PENDING"
+	AcceptOrderRefund  = "ACCEPT"
+	RejectOrderRefund  = "REJECT"
+)
+
+type OrderRefund struct {
+	ID         int               `gorm:"column:id;primaryKey"`
+	OrderID    string            `gorm:"column:order_id"`
+	Status     OrderRefundStatus `gorm:"column:status"`
+	ReviewedBy int               `gorm:"column:reviewed_by"`
+	CreatedAt  time.Time         `gorm:"column:created_at"`
+	UpdatedAt  sql.NullTime      `gorm:"column:updated_at"`
+
+	Order *Order `gorm:"foreignKey:order_id;references:id"`
+	User  *User  `gorm:"foreignKey:reviewed_by;references:id"`
+}
+
+func (OrderRefund) TableName() string {
+	return "order_refunds"
 }

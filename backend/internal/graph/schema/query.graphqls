@@ -14,5 +14,6 @@ type Query {
 
   # super admin
   ticketsAdmin: TicketsAdminResponse @auth(role:[SuperAdmin])
-  ticketApprovalsAdmin: TicketApprovalsAdminResponse @auth(role:[SuperAdmin]) 
+  ticketApprovalsAdmin: TicketApprovalsAdminResponse @auth(role:[SuperAdmin])
+  ordersAdmin: OrdersAdminResponse @auth(role:[SuperAdmin])
 }

@@ -1,6 +1,3 @@
-// Data dummy untuk demo. Semua event, line-up, venue, dan harga di sini
-// adalah contoh, bukan data asli. Sumber data asli menyusul dari user.
-
 export const categories = [
   "Konser",
   "Festival",

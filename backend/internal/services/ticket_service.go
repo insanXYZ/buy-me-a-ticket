@@ -113,10 +113,11 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 	}
 
 	err = t.ticketRepository.Tx(ctx, func(tx *gorm.DB) error {
-		tc := t.ticketCategoryRepository.WithTx(tx)
-		tt := t.ticketRepository.WithTx(tx)
+		ticketCategory := t.ticketCategoryRepository.WithTx(tx)
+		ticket := t.ticketRepository.WithTx(tx)
+		ticketApproval := t.ticketApprovalRepository.WithTx(tx)
 
-		_, err := tc.TakeByID(ctx, input.CategoryID)
+		_, err := ticketCategory.TakeByID(ctx, input.CategoryID)
 		if err != nil {
 			return err
 		}
@@ -132,7 +133,7 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 				Price:  v.Price,
 				Perks:  v.Perks,
 				Quota:  v.Quota,
-				Active: v.Active,
+				Active: true,
 			}
 		}
 
@@ -150,13 +151,24 @@ func (t *TicketService) CreateTicketHandler(ctx context.Context, claims *dto.Cla
 		}
 
 		newTicket := &entity.Ticket{
+			Status:           entity.PendingTicket,
 			UserID:           claims.Sub,
 			TicketCategoryID: input.CategoryID,
 			TicketDetail:     newTicketDetail,
 			TicketVariants:   newTicketVariants,
 		}
 
-		return tt.Create(ctx, newTicket)
+		err = ticket.Create(ctx, newTicket)
+		if err != nil {
+			return err
+		}
+
+		newTicketApproval := &entity.TicketApproval{
+			TicketID: newTicket.ID,
+			Status:   entity.PendingApproval,
+		}
+
+		return ticketApproval.Create(ctx, newTicketApproval)
 	})
 	return err
 }

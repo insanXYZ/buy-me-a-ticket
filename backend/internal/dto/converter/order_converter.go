@@ -15,6 +15,7 @@ func OrderEntityToGraphModel(o *entity.Order) *model.Order {
 		Status:      string(o.Status),
 		CreatedAt:   o.CreatedAt,
 		OrderDetail: OrderDetailEntityToGraphmodel(o.OrderDetail),
+		User:        UserEntityToModelGraph(o.User),
 	}
 
 	return order

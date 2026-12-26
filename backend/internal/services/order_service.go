@@ -167,3 +167,7 @@ func (p *OrderService) CallbackOrderHandler(ctx context.Context, input *dto.Call
 func (p *OrderService) OrdersEoHandler(ctx context.Context, claims *dto.ClaimsJWT) ([]entity.Order, error) {
 	return p.orderRepository.FindOrdersEo(ctx, claims.Sub)
 }
+
+func (p *OrderService) OrdersAdminHandler(ctx context.Context) ([]entity.Order, error) {
+	return p.orderRepository.FindOrdersAdmin(ctx)
+}

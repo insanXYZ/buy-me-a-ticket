@@ -28,4 +28,5 @@ const (
 	SuccessRetrieveTickets         = "Success retrieve tickets"
 	SuccessRetrieveCategories      = "Success retrieve categories"
 	SuccessRetrieveTicketApprovals = "Success retrieve ticket approvals"
+	SuccessRetrieveOrders          = "Success retrieve orders"
 )

@@ -48,15 +48,9 @@ export function EventPoster({ event, className }: EventPosterProps) {
         <p className="mt-2 text-xs font-medium text-white/85">
           {formatEventDateShort(event.date, event.dateEnd)} · {event.city}
         </p>
-        {soldOut && (
-          <p className="mt-2 inline-block rounded-md bg-black/30 px-2 py-1 text-xs font-bold">
-            Sold out
-          </p>
-        )}
-        <div
-          className="mt-3 h-7 w-28 [background:repeating-linear-gradient(90deg,currentColor_0_2px,transparent_2px_5px)] opacity-50"
-          aria-hidden="true"
-        />
+        <p className="mt-2 inline-block rounded-md bg-black/30 px-2 py-1 text-xs font-bold">
+          Sold out
+        </p>
       </div>
     </div>
   );

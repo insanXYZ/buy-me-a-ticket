@@ -17,7 +17,7 @@ type CreateOrderInput struct {
 }
 
 type CreateOrderResponse struct {
-	Status  bool                  `json:"status"`
+	Success bool                  `json:"success"`
 	Message string                `json:"message"`
 	Data    *MidtransSnapResponse `json:"data"`
 }
@@ -90,9 +90,10 @@ type Mutation struct {
 }
 
 type Order struct {
-	ID          int          `json:"id"`
+	ID          string       `json:"id"`
 	Status      string       `json:"status"`
 	CreatedAt   time.Time    `json:"created_at"`
+	User        *User        `json:"user"`
 	OrderDetail *OrderDetail `json:"order_detail"`
 }
 
@@ -102,6 +103,12 @@ type OrderDetail struct {
 	Price         int            `json:"price"`
 	Total         int            `json:"total"`
 	TicketVariant *TicketVariant `json:"ticket_variant"`
+}
+
+type OrdersAdminResponse struct {
+	Message string   `json:"message"`
+	Success bool     `json:"success"`
+	Data    []*Order `json:"data"`
 }
 
 type Query struct {
@@ -184,7 +191,7 @@ type TicketDetailInput struct {
 	Title            string   `json:"title" validate:"required,gte=8"`
 	Description      string   `json:"description" validate:"required,gte=10"`
 	Location         string   `json:"location" validate:"required,gte=3"`
-	LineUps          []string `json:"line_ups" validate:"required,dive,required,gt=0"`
+	LineUps          []string `json:"line_ups"`
 	EventDate        string   `json:"event_date" validate:"required"`
 	EventStartTime   string   `json:"event_start_time" validate:"required"`
 	EventEndTime     string   `json:"event_end_time" validate:"required"`
@@ -208,11 +215,10 @@ type TicketVariant struct {
 }
 
 type TicketVariantInput struct {
-	Name   string   `json:"name" validate:"required,gte=3"`
-	Price  int      `json:"price" validate:"required,gte=0"`
-	Perks  []string `json:"perks" validate:"required"`
-	Quota  int      `json:"quota" validate:"required,gte=0"`
-	Active bool     `json:"active"`
+	Name  string   `json:"name" validate:"required,gte=3"`
+	Price int      `json:"price" validate:"required,gte=0"`
+	Perks []string `json:"perks" validate:"required"`
+	Quota int      `json:"quota" validate:"required,gte=0"`
 }
 
 type TicketsAdminResponse struct {

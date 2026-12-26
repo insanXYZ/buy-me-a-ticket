@@ -23,7 +23,7 @@ export function MainTitle({ title, description, children }: MainTitleProps & { c
 export function Main({ className, ...props }: ComponentProps<"main">) {
   return (
     <main
-      className={cn("w-full max-w-7xl flex flex-col gap-4 grow", className)}
+      className={cn("w-full max-w-6xl flex flex-col gap-4 grow", className)}
       {...props}
     />
   )

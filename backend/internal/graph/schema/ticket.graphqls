@@ -79,7 +79,7 @@ input TicketDetailInput {
   title: String! @goTag(key:"validate",value:"required,gte=8")
   description: String! @goTag(key:"validate",value:"required,gte=10")
   location: String! @goTag(key:"validate",value:"required,gte=3")
-  line_ups: [String!]! @goTag(key:"validate" , value:"required,dive,required,gt=0")
+  line_ups: [String!]!
   event_date: String! @goTag(key:"validate",value:"required")
   event_start_time: String! @goTag(key:"validate",value:"required")
   event_end_time: String! @goTag(key:"validate",value:"required")
@@ -92,7 +92,6 @@ input TicketVariantInput {
   price: Int! @goTag(key:"validate",value:"required,gte=0")
   perks: [String!]! @goTag(key:"validate",value:"required")
   quota: Int! @goTag(key:"validate",value:"required,gte=0")
-  active: Boolean!
 }
 
 input UpdateTicketVariantInput {

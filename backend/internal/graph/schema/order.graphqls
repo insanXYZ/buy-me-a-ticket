@@ -10,7 +10,7 @@ type MidtransSnapResponse {
 }
 
 type CreateOrderResponse {
-  status: Boolean!
+  success: Boolean!
   message: String!
   data: MidtransSnapResponse!
 }
@@ -24,10 +24,17 @@ type OrderDetail {
 }
 
 type Order {
-  id: Int!
+  id: String!
   status: String!
   created_at: Time!
+  user: User!
   order_detail: OrderDetail!
 }
 
 scalar Time
+
+type OrdersAdminResponse {
+  message: String!
+  success: Boolean!
+  data: [Order!]!
+}

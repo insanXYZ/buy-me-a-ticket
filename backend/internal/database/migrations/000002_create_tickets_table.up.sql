@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ticket_status') THEN
-        CREATE TYPE ticket_status AS ENUM ('pending','accept','reject','take-down');
+        CREATE TYPE ticket_status AS ENUM ('PENDING','ACCEPT','REJECT','TAKEDOWN');
     END IF;
 END
 $$;
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS tickets (
   id SERIAL,
   user_id INTEGER NOT NULL,
   ticket_category_id INTEGER NOT NULL,
-  status ticket_status NOT NULL DEFAULT 'pending',
+  status ticket_status NOT NULL DEFAULT 'PENDING',
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   deleted_at TIMESTAMPTZ,
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS ticket_details (
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ticket_approval_status') THEN
-        CREATE TYPE ticket_approval_status AS ENUM ('pending','accept','reject');
+        CREATE TYPE ticket_approval_status AS ENUM ('PENDING','ACCEPT','REJECT');
     END IF;
 END
 $$;
@@ -59,7 +59,7 @@ $$;
 CREATE TABLE IF NOT EXISTS ticket_approvals (
   id SERIAL NOT NULL,
   ticket_id INTEGER NOT NULL,
-  status ticket_approval_status NOT NULL DEFAULT 'pending',
+  status ticket_approval_status NOT NULL DEFAULT 'PENDING',
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ,
   PRIMARY KEY(ID),

@@ -151,3 +151,11 @@ export const GRAPH_QUERY_TICKET_APPROVALS_ADMIN = gql`
 
   ${GRAPH_FRAGMENT_TICKET_APPROVAL}
 `
+
+export const GRAPH_MUTATION_CREATE_TICKET = gql`
+  mutation CreateTicket($input: CreateTicketInput!){
+    createTicketInput(input:$input){
+      ${GRAPH_BASE_RESPONSE}
+    }
+  }
+`

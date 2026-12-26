@@ -3,7 +3,7 @@
 import { Field, FieldError, FieldGroup, FieldLegend, FieldSeparator, FieldSet } from "@/components/ui/field";
 import { CreateTicketRequestInfer, CreateTicketRequestSchema } from "@/zod/schema/ticket-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -15,15 +15,21 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { DateTime } from "luxon";
 import { QueryTicketCategoriesResponse } from "@/dto/ticket-dto";
 import 'react-quill-new/dist/quill.snow.css';
-import { MainTitle } from "../main";
 import { Separator } from "@/components/ui/separator";
-import ButtonCreate from "../button-create-item";
 import TagInput from "@/components/tag-input";
 import DialogCreateTicketVariant from "./dialog-create-ticket-variant";
 import TicketVariantCard from "./ticket-variant-card";
 import { Button } from "@/components/ui/button";
+import TicketVariantEmpty from "./ticket-variant-empty";
+import { MainTitle } from "../../main";
+import ButtonCreate from "../../button-create-item";
+import ReviewTicketCard, { ReviewTicketCardProps } from "./review-ticket-card";
 
-export default function CreateTicketPage() {
+interface CreateTicketPageProps {
+  onClickCancel: () => void
+}
+
+export default function CreateTicketPage({ onClickCancel }: CreateTicketPageProps) {
   const ticketCategory = useQuery(GRAPH_QUERY_TICKET_CATEGORY)
   const [createTicket, { loading, data }] = useMutation(GRAPH_MUTATION_CREATE_TICKET)
   const [openAddTicketVariant, setOpenAddTicketVariant] = useState<boolean>(false)
@@ -46,27 +52,35 @@ export default function CreateTicketPage() {
     }
   })
 
+
   const fieldArray = useFieldArray({
     control: form.control,
     name: "ticket_variants"
   })
 
   const onSubmit = (data: CreateTicketRequestInfer) => {
-    console.log(data)
+    createTicket({
+      variables: {
+        input: data
+      }
+    })
   }
   const onError = (errors: any) => {
-    console.log("Field yang error:", errors)
+    console.log(errors)
   }
 
+  const ticketCategoryData = ticketCategory.data ? (ticketCategory.data as QueryTicketCategoriesResponse).ticketCategories.data : []
 
+  const selectedCategory = ticketCategoryData.find((i) => i.id == form.watch("category_id"))?.name
 
   return (
     <>
       <MainTitle title="Buat Tiket" description="Masukan detail dan jenis tiket, tekan simpan jika sudah sesuai" />
       <Separator className="my-1" />
       <form className="grid gap-4" onSubmit={form.handleSubmit(onSubmit, onError)}>
-        <div className="grid grid-cols-3 gap-3">
-          <FieldGroup className="col-span-3">
+        <div className="grid grid-cols-3 items-start gap-4">
+
+          <FieldGroup className="col-span-2">
             <FieldSet>
               <FieldLegend className="data-[variant=legend]:text-lg font-semibold">
                 Detail Tiket
@@ -93,11 +107,13 @@ export default function CreateTicketPage() {
                       <Label>Kategori</Label>
                       <Select disabled={ticketCategory.loading} onValueChange={(v) => field.onChange(v)}>
                         <SelectTrigger className="w-full">
-                          <SelectValue className="w-full" />
+                          <SelectValue className="w-full">
+                            {selectedCategory}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
-                            {(ticketCategory.data ? (ticketCategory.data as QueryTicketCategoriesResponse).ticketCategories.data : []).map(item => (
+                            {(ticketCategoryData ?? []).map(item => (
                               <SelectItem key={item.id} value={item.id}>
                                 {item.name}
                               </SelectItem>
@@ -232,7 +248,7 @@ export default function CreateTicketPage() {
             <FieldSet className="pt-0">
               <div className="flex justify-between items-center">
                 <FieldLegend className="data-[variant=legend]:text-lg font-semibold">
-                  Jenis Tiket
+                  Varian Tiket
                 </FieldLegend>
                 <ButtonCreate onClick={() => setOpenAddTicketVariant(true)} />
               </div>
@@ -241,14 +257,32 @@ export default function CreateTicketPage() {
                   fieldArray.remove(parseInt(item.id))
                 }} />
               ))}
+              {fieldArray.fields.length === 0 && (
+                <TicketVariantEmpty />
+              )}
+              {form.formState.errors.ticket_variants && (
+                <FieldError
+                  className="mt-1.5 text-xs text-red-600"
+                  errors={[form.formState.errors.ticket_variants]}
+                />
+              )}
             </FieldSet>
             <div className="flex justify-end">
               <div className="flex gap-4 items-center">
-                <Button variant={"outline"} type="button">Batal</Button>
+                <Button onClick={onClickCancel} variant={"outline"} type="button">Batal</Button>
                 <Button type="submit">Simpan</Button>
               </div>
             </div>
           </FieldGroup>
+          <div className="flex flex-col">
+            <ReviewTicketCard ticket={form.watch()} onChangeImage={(url) => form.setValue("ticket_detail.image", url)} categoryName={selectedCategory ?? ""} />
+            {form.formState.errors.ticket_detail?.image && (
+              <FieldError
+                className="mt-1.5 text-xs text-red-600"
+                errors={[form.formState.errors.ticket_detail.image]}
+              />
+            )}
+          </div>
         </div>
       </form>
 

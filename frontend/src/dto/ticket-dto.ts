@@ -81,3 +81,9 @@ export interface ReviewTicketApprovalResponse {
   reviewTicketApproval: BaseResponse
 }
 
+export interface UploadTicketBannerResponse {
+  message: string
+  data: {
+    filepath: string
+  }
+}

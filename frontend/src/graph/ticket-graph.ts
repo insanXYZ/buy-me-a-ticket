@@ -154,7 +154,7 @@ export const GRAPH_QUERY_TICKET_APPROVALS_ADMIN = gql`
 
 export const GRAPH_MUTATION_CREATE_TICKET = gql`
   mutation CreateTicket($input: CreateTicketInput!){
-    createTicketInput(input:$input){
+    createTicket(input:$input){
       ${GRAPH_BASE_RESPONSE}
     }
   }

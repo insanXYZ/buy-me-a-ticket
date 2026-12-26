@@ -16,7 +16,7 @@ export function EventCard({ event }: { event: Event }) {
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-neutral-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
     >
       <EventPoster event={event} />
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -48,7 +48,7 @@ export function EventCard({ event }: { event: Event }) {
               </>
             )}
           </p>
-          <span className="text-xs font-medium text-orange-700 transition-transform group-hover:translate-x-0.5">
+          <span className="text-xs font-medium text-orange-700 transition-transform ">
             Lihat tiket
           </span>
         </div>

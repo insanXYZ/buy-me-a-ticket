@@ -9,10 +9,10 @@ import (
 	"time"
 )
 
-const PathTicketBanner = "/uploads/banner-ticket"
+const PathTicketBanner = "uploads/banner-ticket"
 
 func SaveBannerTicketImage(fileHeader *multipart.FileHeader) (string, error) {
-	filename := fmt.Sprintf("%v.%v", time.Now().Unix(), filepath.Ext(fileHeader.Filename))
+	filename := fmt.Sprintf("%v%v", time.Now().Unix(), filepath.Ext(fileHeader.Filename))
 
 	fullpathFilename := filepath.Join(PathTicketBanner, filename)
 

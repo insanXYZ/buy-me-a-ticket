@@ -9,5 +9,5 @@ import (
 
 func NewRestHandler(e *echo.Echo, controller *controllers.WrapController) {
 	e.POST("/payment/callback", controller.OrderController.CallbackOrder)
-	e.GET("/upload/ticket", controller.TicketController.UploadTicketBanner, middleware.JWT)
+	e.POST("/upload/ticket", controller.TicketController.UploadTicketBanner, middleware.JWT)
 }

@@ -9,8 +9,9 @@ import (
 )
 
 var JWT = echojwt.WithConfig(echojwt.Config{
-	SigningKey:    os.Getenv("JWT_SECRET"),
+	SigningKey:    []byte(os.Getenv("JWT_SECRET")),
 	SigningMethod: echojwt.AlgorithmHS256,
+	TokenLookup:   "cookie:x-acc-token",
 	SuccessHandler: func(c *echo.Context) error {
 		claims := c.Get("user").(*jwt.Token).Claims.(jwt.MapClaims)
 		c.Set("user", claims)

@@ -28,7 +28,10 @@ export default function DialogCreateTicketVariant({ onSubmit, open, setOpen }: D
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="min-w-2xl">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+        <form onSubmit={form.handleSubmit((v) => {
+          form.reset()
+          onSubmit(v)
+        })} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Tambah Jenis Tiket</DialogTitle>
           </DialogHeader>

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"context"
+	"fmt"
 
 	"buymeaticket-backend/internal/dto"
 	"buymeaticket-backend/internal/dto/converter"
@@ -217,11 +218,14 @@ func (t *TicketController) TicketSearch(ctx context.Context, search string) (*mo
 func (t *TicketController) UploadTicketBanner(ctx *echo.Context) error {
 	fileHeader, err := ctx.FormFile("ticket_banner")
 	if err != nil {
+		fmt.Println("error 1", err)
 		return err
 	}
 
 	path, err := t.ticketService.UploadTicketBannerHandler(ctx.Request().Context(), fileHeader)
 	if err != nil {
+
+		fmt.Println("error 2", err)
 		return err
 	}
 
